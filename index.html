@@ -1,0 +1,3287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robo English Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly exercise book, calm for adults, playful for kids
+   IDEA: a ruled school notebook with a teacher's red pen
+   PICTURE: lesson cards as notebook tabs, big flashcards, progress ring
+   COLOUR and TYPE: paper white, ink blue-black, red-pen accent, sky support; Fredoka + Nunito
+   LAYOUT: one column app, card grid on home, stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#14161f);--paper:light-dark(#ffffff,#1d2030);--ink:light-dark(#1b1f3b,#eef0fa);--mute:light-dark(#5b6080,#a5aac4);--line:light-dark(#e3e6f2,#2c3147);--red:light-dark(#d9382c,#ff7a6e);--sky:light-dark(#2f6fd0,#7fb2ff);--ok:light-dark(#18864b,#5fd396);--okbg:light-dark(#e3f6eb,#173326);--badbg:light-dark(#fde7e5,#3a1d1b);--soft:light-dark(#f2f5ff,#23283b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3.4vw,30px)}h3{font-size:20px}
+a{color:var(--sky)}button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 80px}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--mute)}.small{font-size:14px}
+.kid body,.kid{font-size:19px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted">Đang tải bài học…</p></div>
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:22px}
+.nav a{margin-right:14px;font-weight:700;text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 26px}
+.stat b{display:block;font:600 clamp(26px,4vw,36px) Fredoka,sans-serif;color:var(--red)}
+.strip{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:800;margin:0 0 8px;padding:12px 16px;border-radius:14px;background:var(--paper);border:2px solid var(--line)}
+.unit{margin:24px 0 10px;font-size:19px;color:var(--mute)}
+.brand{display:flex;align-items:center;gap:14px}
+.goal{color:var(--red)}
+.mascot{flex:none;width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer}.mascot svg{width:100%;height:100%;display:block;overflow:visible}
+.no{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--mute);font-weight:800;font-size:14px}
+.power{flex:1 1 180px;height:14px;border-radius:9px;background:var(--line);overflow:hidden;align-self:center}.power i{display:block;height:100%;background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.lesson{display:flex;align-items:center;gap:14px;padding:12px 16px;text-decoration:none;color:inherit;transition:transform .15s}
+.lesson:hover{transform:translateY(-2px);border-color:var(--sky)}
+.lesson .pic{font-size:34px;line-height:1;flex:none}
+.lesson .t{flex:1;display:grid}.lesson .t b{font-size:18px;line-height:1.2}
+.stars{flex:none;font-size:14px;white-space:nowrap}
+.new{flex:none;font-size:12px;font-weight:800;color:#fff;background:var(--red);border-radius:999px;padding:2px 9px}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.done{color:var(--ok)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+</style>
+
+<style>
+.sec{margin:26px 0}
+.flash{display:grid;place-items:center;text-align:center;min-height:260px;cursor:pointer;user-select:none;position:relative}
+.flash .pic{font-size:clamp(64px,12vw,96px);line-height:1.1}
+.flash .w{font:600 clamp(30px,6vw,44px) Fredoka,sans-serif}
+.flash .vi{font-size:22px;color:var(--red);font-weight:800}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--red)}
+.say{border:0;background:var(--soft);border-radius:12px;min-width:44px;min-height:44px;cursor:pointer;font-weight:800;color:var(--sky)}
+.line{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line.nw{grid-template-columns:minmax(0,1fr) auto}
+.who{font-weight:800;color:var(--red);min-width:4em}
+.exl{display:flex;gap:10px;align-items:center;margin:8px 0}
+.tr{color:var(--mute);font-size:15px}
+.hide-vi .tr{display:none}
+.ex{margin-top:14px}
+.q{font-size:21px;font-weight:700;margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.opt{min-height:52px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-weight:700;cursor:pointer;text-align:left}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--red);background:var(--badbg)}
+.opt.sel{border-color:var(--sky);background:var(--soft)}
+.fb{margin-top:12px;font-weight:800;min-height:1.5em}.fb.ok{color:var(--ok)}.fb.bad{color:var(--red)}
+.txt{min-height:52px;width:100%;max-width:420px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--paper);font-size:18px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border:2px dashed var(--line);border-radius:14px;margin-bottom:10px}
+.prog{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}
+.result{text-align:center}.big{font:600 clamp(48px,10vw,80px) Fredoka,sans-serif;color:var(--red)}
+.grammar{background:var(--soft);border-radius:16px;padding:14px 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+@media(max-width:600px){.line{grid-template-columns:minmax(0,1fr) auto}.who{grid-column:1/-1}}
+</style>
+
+<style id="theme">/* VOICE: high-energy toy-robot garage for a 7-year-old — bright, chunky, playful, never scary
+   IDEA: a sunny robot workshop control panel — riveted plates, hazard stripes, mission plates
+   PICTURE: Robo, an original orange robot that turns into a car when tapped
+   COLOUR and TYPE: bright sky ground, electric blue band, Robo orange, sunny yellow, one candy colour per unit; Russo One + Nunito
+   LAYOUT: command band on top, energy bar, mission plates grouped by level */
+:root{--bg:light-dark(#f2f8ff,#121826);--paper:light-dark(#ffffff,#1c2436);--ink:light-dark(#1d2b44,#eef4ff);--mute:light-dark(#4f6080,#a9b8d6);--line:light-dark(#d6e4f5,#33405a);--red:light-dark(#ff6a00,#ff9440);--sky:light-dark(#1478f0,#5aa9ff);--ok:light-dark(#21a34a,#5fe08a);--okbg:light-dark(#e5faec,#16301f);--badbg:light-dark(#fff1e6,#3a2215);--soft:light-dark(#e6f2ff,#1f2e4a);--hz:#ffd000;--edge:light-dark(#22324d,#060a12);--uc:var(--red)}
+body{background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--sky) 22%,transparent) 1.4px,transparent 0);background-size:18px 18px}
+h1,h2,h3,.no,.big,.flash .w,.stat b{font-family:"Russo One",Fredoka,sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:clamp(28px,4.6vw,44px)}
+
+/* command band */
+.top{position:relative;align-items:center;background:linear-gradient(120deg,#0f6fff 0%,#1aa3ff 55%,#14c9e6 100%);color:#fff;border:3px solid var(--edge);border-radius:24px;padding:16px 20px 30px;box-shadow:0 6px 0 var(--edge);overflow:hidden}
+.top::before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgb(255 255 255/.14)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(-45deg,var(--hz) 0 12px,#1d2b44 12px 24px)}
+.top h1{color:#fff;margin-bottom:4px;text-shadow:0 3px 0 rgb(0 40 110/.35)}
+.top .muted{color:#fff;font-weight:700;text-shadow:0 1px 0 rgb(0 40 110/.35)}.top .goal{color:#fff3a0}
+.nav{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;margin:0;border-radius:12px;background:#fff;color:#1d2b44;border:3px solid var(--edge);box-shadow:0 3px 0 var(--edge)}
+.nav a:hover{background:var(--hz)}
+.mascot{width:100px;height:100px;filter:drop-shadow(0 4px 0 rgb(0 40 110/.3))}
+@media(max-width:600px){.mascot{width:76px;height:76px}}
+
+/* Robo: tap to transform */
+.mascot .robot,.mascot .car{transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1);transform-box:view-box;transform-origin:60px 70px}
+.mascot .car{opacity:0;transform:scale(.4) rotate(25deg)}
+.mascot.alt .robot{opacity:0;transform:scale(.4) rotate(-25deg)}
+.mascot.alt .car{opacity:1;transform:none}
+.mascot.cheer .robot{animation:hop .6s ease-in-out 3}
+@keyframes hop{50%{transform:translateY(-12px) rotate(-4deg)}}
+.result .mascot{width:130px;height:130px;margin:0 auto;filter:none}
+
+/* energy bar */
+.strip{align-items:center;border:3px solid var(--edge);box-shadow:0 5px 0 var(--edge);margin-top:8px}
+.strip b{font-family:"Russo One",sans-serif;font-weight:400;color:var(--sky)}
+.power{height:22px;border:3px solid var(--edge);border-radius:12px;background:repeating-linear-gradient(90deg,var(--soft) 0 18px,var(--paper) 18px 20px)}
+.power i{background:linear-gradient(90deg,#21c45d,#9be22d,#ffd000);box-shadow:inset 0 -5px 0 rgb(0 0 0/.12)}
+
+/* one candy colour per unit */
+.g0{--uc:#ff6a00}.g1{--uc:#1478f0}.g2{--uc:#18b24b}.g3{--uc:#9b4dff}.g4{--uc:#ff3d7f}.g5{--uc:#00b3c7}
+.unit{color:var(--uc);font-family:"Russo One",sans-serif;font-weight:400;font-size:21px}
+.unit::before{content:"";display:inline-block;width:30px;height:12px;margin-right:10px;border-radius:3px;vertical-align:2px;background:repeating-linear-gradient(-45deg,var(--hz) 0 6px,#1d2b44 6px 12px)}
+
+/* mission plates */
+.card{border:3px solid var(--edge);box-shadow:0 5px 0 var(--edge)}
+.lesson{position:relative;padding:14px 16px;background:linear-gradient(180deg,var(--paper) 70%,color-mix(in srgb,var(--uc) 10%,var(--paper)))}
+.lesson::before,.lesson::after{content:"";position:absolute;top:6px;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.lesson::before{left:6px}.lesson::after{right:6px}
+.lesson:hover{transform:translateY(-3px);box-shadow:0 8px 0 var(--edge);border-color:var(--edge)}
+.no{width:36px;height:36px;border-radius:10px;background:var(--uc);color:#fff;font-size:17px;border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgb(0 0 0/.18)}
+.lesson .pic{font-size:38px}
+.new{background:var(--hz);color:#1d2b44;border:2px solid var(--edge);letter-spacing:.04em}
+.stars{font-size:16px}
+.tag{background:var(--sky);color:#fff}
+
+/* game buttons */
+.btn{border:3px solid var(--edge);box-shadow:0 4px 0 var(--edge);border-radius:14px;font-weight:800}
+.btn:active,.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.btn.pri{background:var(--red);border-color:var(--edge);color:#fff;text-shadow:0 1px 0 rgb(0 0 0/.2)}
+.say{border:2px solid var(--sky);background:var(--soft);color:var(--sky)}
+.opt{border:3px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.opt.ok{border-color:var(--ok);box-shadow:0 3px 0 var(--ok)}.opt.bad{border-color:var(--red);box-shadow:0 3px 0 var(--red)}
+.bar{height:14px;border:2px solid var(--edge)}.bar i{background:linear-gradient(90deg,#21c45d,#9be22d)}
+.flash{background:linear-gradient(160deg,#fff 40%,#fff4d6);}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .flash{background:var(--paper)}}
+:root[data-theme=dark] .flash{background:var(--paper)}
+.big{color:#ffb800}
+.stat b{color:var(--red)}
+.grammar{background:#fff8db;border:3px dashed #ffb800}
+:root[data-theme=dark] .grammar{background:var(--soft)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .grammar{background:var(--soft)}}
+</style>
+
+<style id="robo-arena-redesign">
+:root{color-scheme:light;--bg:#eff8ff;--paper:#fff;--ink:#17274b;--mute:#526384;--line:#dce6f3;--red:#c54408;--sky:#1756d4;--ok:#087944;--okbg:#dff9e9;--badbg:#fff0e8;--soft:#edf4ff;--edge:#233c70;--hz:#ffe15b}
+body{background:radial-gradient(ellipse at 95% 0%,#d9f9ff 0,transparent 40%),radial-gradient(ellipse at 0% 40%,#e9e3ff 0,transparent 40%),#f1f7ff;background-attachment:fixed;font-family:Nunito,system-ui,sans-serif}
+.wrap{max-width:1180px;padding:24px 32px 70px}h1,h2,h3,.flash .w,.big,.stat b{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:0}h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(23px,3vw,30px)}
+.top{isolation:isolate;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:28px 30px;border:0;border-radius:30px;background:linear-gradient(120deg,#1439a5,#2259df 58%,#007eae);box-shadow:0 9px 0 #112f83,0 18px 32px #163b9229;margin-bottom:28px;overflow:hidden}.top::after{height:100%;width:42%;left:auto;right:0;background:repeating-linear-gradient(120deg,transparent 0 25px,#ffffff0d 25px 28px);z-index:-1}.top::before{width:380px;height:380px;right:-90px;top:-160px;background:#50e9ff20;z-index:-1}.brand{gap:22px}.brand h1{font-family:Fredoka,Nunito,sans-serif;text-shadow:0 3px 0 #142c81;font-size:clamp(30px,4.5vw,51px)}.top .muted{font-size:16px;line-height:1.5}.top .goal{display:block;color:#fff0a2;font-size:14px;margin-top:5px}.arena-label{display:inline-block;color:#ffe976;font-size:12px;font-weight:900;letter-spacing:2px;margin-bottom:6px}.mascot{width:142px;height:142px;position:relative;background:#ffffff15;border:2px solid #ffffff55;border-radius:30px;padding:7px;filter:drop-shadow(0 6px 0 #122e8555)}.top .mascot::after{content:'⚡ TAP TO TRANSFORM';position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font:900 9px Nunito,sans-serif;white-space:nowrap;background:#ffe15b;color:#203261;border-radius:8px;padding:3px 6px}.nav{gap:8px;flex-direction:column;align-items:stretch}.nav a{border:0;border-radius:13px;box-shadow:0 4px 0 #122f85;padding:9px 16px;justify-content:center;color:#183a91;font-size:15px}.nav a[aria-current=page]{background:#ffe15b;color:#23345d}.nav a:hover{background:#d9faff}.strip{display:grid;grid-template-columns:auto minmax(100px,1fr) auto auto auto;gap:12px 20px;padding:17px 22px;border:1px solid #cbdcf4;border-radius:20px;box-shadow:0 5px 0 #d7e5f6;margin:0 0 30px;font-size:15px}.strip b{font-family:Nunito,sans-serif;font-weight:900;color:#2148ab}.power{height:23px;border:2px solid #cad9ee;background:#eaf1fb}.power i{background:linear-gradient(90deg,#25c67c,#a0e846,#ffe15b)}
+.g0{--uc:#c44b0a;--tint:#fff0da;--bright:#ffb54f}.g1{--uc:#2057c7;--tint:#e5f1ff;--bright:#79bdff}.g2{--uc:#087c58;--tint:#e0faed;--bright:#65dfae}.g3{--uc:#7343c8;--tint:#f0e8ff;--bright:#c4a3ff}.g4{--uc:#b72b74;--tint:#ffe8f3;--bright:#ff9bc9}.g5{--uc:#087d8c;--tint:#dff9fb;--bright:#65dce5}
+.grp{margin:26px 0 34px}.unit{display:flex;align-items:center;gap:10px;margin:0 0 15px;color:var(--uc);font-family:Fredoka,Nunito,sans-serif;font-size:24px;font-weight:600}.unit::before{width:11px;height:28px;margin:0;background:var(--bright);border-radius:5px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.card{border:1px solid #d2e0f2;box-shadow:0 5px 0 #dce6f5,0 8px 20px #1d45890a;border-radius:23px;padding:22px}.lesson{display:grid;grid-template-columns:1fr auto;grid-template-areas:'number badge' 'picture picture' 'title title';gap:12px;padding:16px 19px 20px;background:linear-gradient(165deg,var(--tint),#fff 76%);border:2px solid color-mix(in srgb,var(--bright) 65%,white);box-shadow:0 5px 0 color-mix(in srgb,var(--bright) 45%,white);min-height:188px;align-items:start}.lesson::before,.lesson::after{display:none}.lesson .no{grid-area:number;background:var(--uc);width:auto;justify-self:start;padding:0 12px;height:30px;border:0;box-shadow:none;border-radius:10px;font:900 13px Nunito,sans-serif}.lesson .no::before{content:'MISSION';margin:0} .lesson .no{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;white-space:nowrap;line-height:1.2;min-width:max-content;flex-wrap:nowrap}.lesson .pic{grid-area:picture;justify-self:center;font-size:56px;display:grid;place-items:center;width:95px;height:78px;background:#ffffffa8;border-radius:22px;filter:drop-shadow(0 4px 0 #1837670c)}.lesson .t{grid-area:title;gap:4px}.lesson .t b{font-size:21px;color:#17274b;font-weight:900}.lesson .t .small{font-size:14px}.lesson .new,.lesson .stars{grid-area:badge;justify-self:end}.new{border:0;background:#ffe15b;color:#493600;padding:4px 10px;font-size:11px}.lesson:hover{border-color:var(--uc);box-shadow:0 8px 0 color-mix(in srgb,var(--bright) 50%,white);transform:translateY(-3px)}
+.btn,.say,.opt{min-height:48px;border:2px solid #cedcf1;border-radius:14px;box-shadow:0 4px 0 #d1dff1;background:#fff;color:#21438e;font-weight:800}.btn.pri{background:#2258da;border-color:#1743b7;box-shadow:0 5px 0 #153795;color:white;text-shadow:none}.btn:hover:not(:disabled),.say:hover,.opt:hover:not(:disabled){filter:brightness(.97);border-color:#4982e6}.say{padding:8px 15px;background:#e6f5ff;border-color:#99c5f8;color:#174aa6}.btn:active,.opt:active{box-shadow:0 1px 0 #a7bddd}.btn:focus-visible,.opt:focus-visible,.say:focus-visible,a:focus-visible,.flash:focus-visible,.mascot:focus-visible{outline:3px solid #c44b0a;outline-offset:4px}.tag{background:#e4edff;color:#2146a4;padding:6px 14px}.sec{margin:32px 0}.sec h2{color:#2446a0}.flash{min-height:300px;background:radial-gradient(circle at 50% 40%,#fff,#e7f5ff)!important;border:2px solid #aacbf6;box-shadow:0 7px 0 #bfd8f7;padding:32px 24px 48px}.flash::after{content:'↻ Chạm để lật thẻ';position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;color:#526384;white-space:nowrap}.flash .pic{font-size:100px;margin-bottom:12px}.flash .w{font-size:clamp(34px,6vw,51px);color:#193b92}.flash .vi{color:#087c58}.dots{margin:16px 0}.dots i{width:12px;height:12px;background:#cbdaf1}.dots i.on{background:#2258da;width:24px;border-radius:9px}.text{background:#fff;padding:16px}.line{border:0;background:#eef5ff;border-radius:15px;padding:14px;margin:8px 0;font-weight:700}.line:nth-child(even){background:#e9faf1}.who{color:#1756b0}.tr{font-weight:600;font-size:15px;margin-top:4px}.grammar{background:#fff6d9!important;border:2px solid #f1d37b;box-shadow:0 4px 0 #f4e5b2;border-radius:22px;padding:22px}.grammar h3{color:#6c4800;font-size:24px}.q{font-size:25px;color:#17274b;line-height:1.4;font-weight:900}.opts{gap:14px}.opt{min-height:62px;font-size:19px;text-align:center;color:#213b77}.opt.ok{color:#086b3d;border-color:#27ad74;box-shadow:0 3px 0 #92dcb8}.opt.bad{color:#9d3516;border-color:#e09a76;box-shadow:0 3px 0 #f0c6ac}.opt.sel{background:#dceaff;border-color:#2258da}.fb:not(:empty){padding:12px 15px;border-radius:13px}.fb.ok{background:#e1faec}.fb.bad{background:#fff0e8}.prog{color:#234bb0;font-size:17px}.bar{height:16px;background:#dfeafa;border:0}.bar i{background:linear-gradient(90deg,#1cbf87,#9de649)}.tray{background:#edf5ff;min-height:75px;border-color:#a9c4eb}.txt{border-color:#a9c4eb}.result{background:radial-gradient(ellipse at top,#fff0a9,#fff 65%);padding:32px}.result .mascot{background:#e8f5ff;border-color:#bed9fb}.result .big{color:#b47600}.stat{background:linear-gradient(145deg,#e9f3ff,#fff)}.stat b{color:#2357cf}.scroll{background:white;border:1px solid #d5e1f2;border-radius:18px;padding:8px}th{background:#e8f1ff;color:#23448f}tr:nth-child(even){background:#f5f9ff}
+@media(min-width:900px){.sec{max-width:900px;margin-left:auto;margin-right:auto}.flash{min-height:330px}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.strip{grid-template-columns:auto 1fr;gap:8px 12px}.top{grid-template-columns:1fr}.nav{flex-direction:row}.nav a{flex:1}.mascot{width:115px;height:115px}}
+@media(max-width:520px){.wrap{padding:14px 14px 50px}.top{padding:20px 15px;gap:20px;border-radius:23px}.brand{gap:12px}.mascot{width:85px;height:85px}.top .mascot::after{font-size:7px}.brand h1{font-size:31px}.top .muted{font-size:14px}.top .goal{font-size:12px}.arena-label{font-size:10px}.nav a{font-size:13px;padding:8px 5px}.grid{gap:11px}.lesson{padding:12px;min-height:175px;gap:8px}.lesson .no{font-size:10px;padding:0 7px;height:26px}.lesson .pic{font-size:46px;width:70px;height:65px}.lesson .t b{font-size:17px}.lesson .t .small{font-size:12px}.lesson .new{font-size:10px;padding:3px 6px}.lesson .stars{font-size:12px}.unit{font-size:20px}.card{padding:16px}.flash{min-height:270px}.flash .pic{font-size:80px}.opt{font-size:17px}.q{font-size:22px}.strip{padding:13px;font-size:13px}.sec .row{gap:8px}.sec .btn{padding:8px 12px}}
+@media(max-width:350px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<template id="mascot"><svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <g class="robot" stroke="#16202b" stroke-width="3" stroke-linejoin="round">
+  <line x1="60" y1="24" x2="60" y2="14"/><circle cx="60" cy="11" r="5" fill="#3bc9db"/>
+  <circle cx="29" cy="72" r="11" fill="#16202b"/><circle cx="29" cy="72" r="4" fill="#adb5bd" stroke="none"/>
+  <circle cx="91" cy="72" r="11" fill="#16202b"/><circle cx="91" cy="72" r="4" fill="#adb5bd" stroke="none"/>
+  <rect x="16" y="80" width="11" height="18" rx="5" fill="#ff922b"/><rect x="93" y="80" width="11" height="18" rx="5" fill="#ff922b"/>
+  <rect x="40" y="96" width="14" height="13" rx="4" fill="#5c6b7e"/><rect x="66" y="96" width="14" height="13" rx="4" fill="#5c6b7e"/>
+  <rect x="35" y="107" width="22" height="8" rx="4" fill="#16202b"/><rect x="63" y="107" width="22" height="8" rx="4" fill="#16202b"/>
+  <rect x="34" y="62" width="52" height="36" rx="9" fill="#f76707"/>
+  <rect x="44" y="68" width="32" height="13" rx="4" fill="#0b3d4a"/>
+  <path d="M48 75h24" stroke="#3bc9db" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="45" cy="90" r="4" fill="#ffd43b"/><circle cx="75" cy="90" r="4" fill="#ffd43b"/>
+  <rect x="30" y="22" width="60" height="38" rx="14" fill="#f76707"/>
+  <rect x="38" y="31" width="44" height="20" rx="10" fill="#0b3d4a"/>
+  <circle cx="50" cy="41" r="5.5" fill="#66e3f0" stroke="none"/><circle cx="70" cy="41" r="5.5" fill="#66e3f0" stroke="none"/>
+  <circle cx="52" cy="39" r="1.8" fill="#fff" stroke="none"/><circle cx="72" cy="39" r="1.8" fill="#fff" stroke="none"/>
+  <path d="M33 30q4-6 12-6" fill="none" stroke="#ffc078" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g class="car" stroke="#16202b" stroke-width="3" stroke-linejoin="round">
+  <path d="M2 74h12M4 84h10" stroke="#3bc9db" stroke-linecap="round"/>
+  <path d="M36 68q6-22 26-22h8q18 0 24 22z" fill="#f76707"/>
+  <path d="M44 66q5-14 18-14h8q12 0 16 14z" fill="#0b3d4a"/>
+  <circle cx="58" cy="60" r="3.5" fill="#66e3f0" stroke="none"/><circle cx="72" cy="60" r="3.5" fill="#66e3f0" stroke="none"/>
+  <rect x="16" y="66" width="94" height="26" rx="12" fill="#f76707"/>
+  <path d="M30 79h66" stroke="#ffc078" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="104" cy="75" r="4" fill="#ffd43b"/><circle cx="21" cy="75" r="3" fill="#ff6b6b"/>
+  <circle cx="38" cy="94" r="12" fill="#16202b"/><circle cx="38" cy="94" r="5" fill="#adb5bd" stroke="none"/>
+  <circle cx="88" cy="94" r="12" fill="#16202b"/><circle cx="88" cy="94" r="5" fill="#adb5bd" stroke="none"/>
+ </g>
+</svg></template>
+<script id="learner-data" type="application/json">{
+ "name": "nhà vô địch",
+ "site_title": "Robo English Lab",
+ "grade": "Lớp 2",
+ "level": "Pre-A1/A1 (Global English 2)",
+ "interests": [
+  "robot biến hình",
+  "video thử thách"
+ ],
+ "goal": "Thi Nói 7–16/12 · Thi Nghe-Đọc-Viết 17/12",
+ "kid_mode": true,
+ "mascot_name": "Robo",
+ "mascot_say": "Robo, transform!",
+ "fonts": [
+  "https://fonts.googleapis.com/css2?family=Russo+One&display=swap"
+ ],
+ "labels": {
+  "lesson": "Nhiệm vụ",
+  "lessons": "Nhiệm vụ",
+  "power": "Năng lượng Robo",
+  "challenge": "Thử thách",
+  "start": "Bắt đầu thử thách 🚀",
+  "new": "MỚI",
+  "review": "Ôn tập",
+  "results": "Kết quả"
+ },
+ "accent": "en-US",
+ "review_size": 12,
+ "sheet_endpoint": "",
+ "sheet_url": ""
+}</script>
+<script id="lessons-data" type="application/json">[
+ {
+  "id": "U1-01",
+  "title": "School things",
+  "title_vi": "Đồ dùng ở trường",
+  "topic": "Unit 1 · A day at school",
+  "cover": "🎒",
+  "goals": [
+   "Gọi tên 13 đồ vật ở trường",
+   "Hỏi và trả lời: How many ... are there?"
+  ],
+  "vocab": [
+   {
+    "word": "book",
+    "vi": "quyển sách",
+    "emoji": "📕",
+    "example": "I have a red book.",
+    "example_vi": ""
+   },
+   {
+    "word": "map",
+    "vi": "bản đồ",
+    "emoji": "🗺️",
+    "example": "Look at the map.",
+    "example_vi": ""
+   },
+   {
+    "word": "calendar",
+    "vi": "lịch",
+    "emoji": "📅",
+    "example": "The calendar is on the wall.",
+    "example_vi": ""
+   },
+   {
+    "word": "clock",
+    "vi": "đồng hồ treo tường",
+    "emoji": "🕰️",
+    "example": "The clock is big.",
+    "example_vi": ""
+   },
+   {
+    "word": "tablet",
+    "vi": "máy tính bảng",
+    "emoji": "📱",
+    "example": "I read on my tablet.",
+    "example_vi": ""
+   },
+   {
+    "word": "notebook",
+    "vi": "quyển vở",
+    "emoji": "📓",
+    "example": "Write in your notebook.",
+    "example_vi": ""
+   },
+   {
+    "word": "pencil",
+    "vi": "bút chì",
+    "emoji": "✏️",
+    "example": "This is my pencil.",
+    "example_vi": ""
+   },
+   {
+    "word": "backpack",
+    "vi": "ba lô",
+    "emoji": "🎒",
+    "example": "My backpack is blue.",
+    "example_vi": ""
+   },
+   {
+    "word": "ball",
+    "vi": "quả bóng",
+    "emoji": "⚽",
+    "example": "Robo can kick the ball!",
+    "example_vi": ""
+   },
+   {
+    "word": "phone",
+    "vi": "điện thoại",
+    "emoji": "☎️",
+    "example": "Dad has a phone.",
+    "example_vi": ""
+   },
+   {
+    "word": "skipping rope",
+    "vi": "dây nhảy",
+    "emoji": "🪢",
+    "example": "I play with a skipping rope.",
+    "example_vi": ""
+   },
+   {
+    "word": "lunchbox",
+    "vi": "hộp cơm",
+    "emoji": "🍱",
+    "example": "My lunchbox is in my backpack.",
+    "example_vi": ""
+   },
+   {
+    "word": "key",
+    "vi": "chìa khoá",
+    "emoji": "🔑",
+    "example": "Where is the key?",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "title": "In the classroom",
+   "lines": [
+    {
+     "who": "Robo",
+     "en": "Challenge time! How many books are there?",
+     "vi": "Đến giờ thử thách! Có bao nhiêu quyển sách?"
+    },
+    {
+     "who": "Nam",
+     "en": "There are five books.",
+     "vi": "Có năm quyển sách."
+    },
+    {
+     "who": "Robo",
+     "en": "How many clocks are there?",
+     "vi": "Có bao nhiêu cái đồng hồ?"
+    },
+    {
+     "who": "Nam",
+     "en": "There is one clock.",
+     "vi": "Có một cái đồng hồ."
+    },
+    {
+     "who": "Robo",
+     "en": "Great! You win a key!",
+     "vi": "Giỏi lắm! Bạn thắng một chiếc chìa khoá!"
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "How many ... are there?",
+   "note_vi": "Một cái: There is one ... · Nhiều cái: There are + số + danh từ thêm -s.",
+   "examples": [
+    "How many chairs are there?",
+    "There is one chair.",
+    "There are ten chairs."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "listen",
+    "say": "backpack",
+    "options": [
+     "backpack",
+     "notebook",
+     "calendar",
+     "lunchbox"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "key",
+    "options": [
+     "key",
+     "clock",
+     "book",
+     "map"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🕰️ What is it?",
+    "options": [
+     "clock",
+     "calendar",
+     "tablet",
+     "phone"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "📓 What is it?",
+    "options": [
+     "notebook",
+     "book",
+     "map",
+     "key"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "pencil",
+      "bút chì"
+     ],
+     [
+      "map",
+      "bản đồ"
+     ],
+     [
+      "lunchbox",
+      "hộp cơm"
+     ],
+     [
+      "skipping rope",
+      "dây nhảy"
+     ]
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "There ___ one chair.",
+    "answer": "is",
+    "options": [
+     "is",
+     "are"
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "There ___ ten chairs.",
+    "answer": "are",
+    "options": [
+     "are",
+     "is"
+    ]
+   },
+   {
+    "type": "spell",
+    "prompt": "📕",
+    "say": "book",
+    "answer": "book",
+    "hint": "quyển sách"
+   },
+   {
+    "type": "spell",
+    "prompt": "⚽",
+    "say": "ball",
+    "answer": "ball",
+    "hint": "quả bóng"
+   },
+   {
+    "type": "order",
+    "sentence": "How many pencils are there?",
+    "vi": "Có bao nhiêu cái bút chì?"
+   }
+  ],
+  "order": 1,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U1-02",
+  "title": "Time and days",
+  "title_vi": "Giờ và các ngày trong tuần",
+  "topic": "Unit 1 · A day at school",
+  "cover": "⏰",
+  "goals": [
+   "Hỏi giờ: What time is it?",
+   "Đọc thuộc 7 ngày trong tuần"
+  ],
+  "vocab": [
+   {
+    "word": "Monday",
+    "vi": "thứ Hai",
+    "emoji": "1️⃣",
+    "example": "I go to school on Monday.",
+    "example_vi": ""
+   },
+   {
+    "word": "Tuesday",
+    "vi": "thứ Ba",
+    "emoji": "2️⃣",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "Wednesday",
+    "vi": "thứ Tư",
+    "emoji": "3️⃣",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "Thursday",
+    "vi": "thứ Năm",
+    "emoji": "4️⃣",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "Friday",
+    "vi": "thứ Sáu",
+    "emoji": "5️⃣",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "Saturday",
+    "vi": "thứ Bảy",
+    "emoji": "6️⃣",
+    "example": "I play on Saturday.",
+    "example_vi": ""
+   },
+   {
+    "word": "Sunday",
+    "vi": "Chủ nhật",
+    "emoji": "☀️",
+    "example": "I visit Grandma on Sunday.",
+    "example_vi": ""
+   },
+   {
+    "word": "o'clock",
+    "vi": "giờ đúng",
+    "emoji": "🕒",
+    "example": "It's three o'clock.",
+    "example_vi": "Bây giờ là 3 giờ."
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "lines": [
+    {
+     "who": "Nam",
+     "en": "Robo, what time is it?",
+     "vi": "Robo ơi, mấy giờ rồi?"
+    },
+    {
+     "who": "Robo",
+     "en": "It's seven o'clock. Time for school! I can turn into a car. Let's go!",
+     "vi": "7 giờ rồi. Đến giờ đi học! Tớ biến thành ô tô được đấy. Đi thôi!"
+    },
+    {
+     "who": "Nam",
+     "en": "What day is it today?",
+     "vi": "Hôm nay là thứ mấy?"
+    },
+    {
+     "who": "Robo",
+     "en": "It's Monday.",
+     "vi": "Hôm nay là thứ Hai."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "What time is it? – It's ... o'clock.",
+   "note_vi": "Giờ đúng: It's + số + o'clock.",
+   "examples": [
+    "What time is it?",
+    "It's three o'clock.",
+    "It's eight o'clock."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "🕒 What time is it?",
+    "options": [
+     "It's three o'clock.",
+     "It's five o'clock.",
+     "It's nine o'clock."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🕘 What time is it?",
+    "options": [
+     "It's nine o'clock.",
+     "It's six o'clock.",
+     "It's twelve o'clock."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "Wednesday",
+    "options": [
+     "Wednesday",
+     "Tuesday",
+     "Thursday",
+     "Monday"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "Saturday",
+    "options": [
+     "Saturday",
+     "Sunday",
+     "Friday",
+     "Tuesday"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "Which day comes after Monday?",
+    "options": [
+     "Tuesday",
+     "Sunday",
+     "Friday"
+    ],
+    "answer": 0,
+    "q_vi": "Ngày nào đến sau thứ Hai?"
+   },
+   {
+    "type": "mcq",
+    "q": "Which day comes after Saturday?",
+    "options": [
+     "Sunday",
+     "Monday",
+     "Thursday"
+    ],
+    "answer": 0,
+    "q_vi": "Ngày nào đến sau thứ Bảy?"
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "Monday",
+      "thứ Hai"
+     ],
+     [
+      "Thursday",
+      "thứ Năm"
+     ],
+     [
+      "Friday",
+      "thứ Sáu"
+     ],
+     [
+      "Sunday",
+      "Chủ nhật"
+     ]
+    ]
+   },
+   {
+    "type": "spell",
+    "prompt": "5️⃣",
+    "say": "Friday",
+    "answer": "Friday",
+    "hint": "thứ Sáu",
+    "accept": [
+     "friday"
+    ]
+   },
+   {
+    "type": "order",
+    "sentence": "What time is it?",
+    "vi": "Mấy giờ rồi?"
+   },
+   {
+    "type": "order",
+    "sentence": "It's three o'clock.",
+    "vi": "Bây giờ là 3 giờ."
+   }
+  ],
+  "order": 2,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U1-03",
+  "title": "Colours and clothes",
+  "title_vi": "Màu sắc và quần áo",
+  "topic": "Unit 1 · A day at school",
+  "cover": "🧥",
+  "goals": [
+   "Gọi tên quần áo: jumper, hat, sunglasses, boots, jacket…",
+   "Hỏi màu: What colour is ...? – It's ..."
+  ],
+  "vocab": [
+   {
+    "word": "jumper",
+    "vi": "áo len",
+    "emoji": "🧶",
+    "example": "My jumper is red.",
+    "example_vi": ""
+   },
+   {
+    "word": "sunglasses",
+    "vi": "kính râm",
+    "emoji": "🕶️",
+    "example": "I wear sunglasses.",
+    "example_vi": ""
+   },
+   {
+    "word": "hat",
+    "vi": "mũ",
+    "emoji": "👒",
+    "example": "The hat is yellow.",
+    "example_vi": ""
+   },
+   {
+    "word": "boots",
+    "vi": "đôi ủng",
+    "emoji": "👢",
+    "example": "My boots are brown.",
+    "example_vi": ""
+   },
+   {
+    "word": "jacket",
+    "vi": "áo khoác",
+    "emoji": "🧥",
+    "example": "Put on your jacket.",
+    "example_vi": ""
+   },
+   {
+    "word": "helmet",
+    "vi": "mũ bảo hiểm",
+    "emoji": "⛑️",
+    "example": "Wear a helmet.",
+    "example_vi": ""
+   },
+   {
+    "word": "mask",
+    "vi": "khẩu trang/mặt nạ",
+    "emoji": "😷",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "gloves",
+    "vi": "găng tay",
+    "emoji": "🧤",
+    "example": "My gloves are pink.",
+    "example_vi": ""
+   },
+   {
+    "word": "orange",
+    "vi": "màu cam",
+    "emoji": "🟠",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "purple",
+    "vi": "màu tím",
+    "emoji": "🟣",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "pink",
+    "vi": "màu hồng",
+    "emoji": "🩷",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "brown",
+    "vi": "màu nâu",
+    "emoji": "🟤",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "gray",
+    "vi": "màu xám",
+    "emoji": "🩶",
+    "example": "",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "story",
+   "title": "Bird colours",
+   "lines": [
+    {
+     "en": "The bird is green.",
+     "vi": "Con chim màu xanh lá."
+    },
+    {
+     "en": "The bird is yellow.",
+     "vi": "Con chim màu vàng."
+    },
+    {
+     "en": "The bird is purple.",
+     "vi": "Con chim màu tím."
+    },
+    {
+     "en": "The bird is pink.",
+     "vi": "Con chim màu hồng."
+    },
+    {
+     "en": "The bird is brown.",
+     "vi": "Con chim màu nâu."
+    },
+    {
+     "en": "The bird is gray.",
+     "vi": "Con chim màu xám."
+    },
+    {
+     "en": "The bird is many colors.",
+     "vi": "Con chim có nhiều màu."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "What colour is Linh's shirt? – It's orange.",
+   "note_vi": "'s chỉ sở hữu: Linh's shirt = áo của Linh.",
+   "examples": [
+    "What colour is Linh's shirt?",
+    "It's orange.",
+    "What colour is your hat?"
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "🧤 What are they?",
+    "options": [
+     "gloves",
+     "boots",
+     "sunglasses"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🧥 What is it?",
+    "options": [
+     "jacket",
+     "jumper",
+     "helmet"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "sunglasses",
+    "options": [
+     "sunglasses",
+     "sailboat",
+     "gloves",
+     "jumper"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "purple",
+    "options": [
+     "purple",
+     "pink",
+     "brown",
+     "orange"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🟠 What colour is it?",
+    "options": [
+     "It's orange.",
+     "It's pink.",
+     "It's gray."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "hat",
+      "mũ"
+     ],
+     [
+      "boots",
+      "đôi ủng"
+     ],
+     [
+      "helmet",
+      "mũ bảo hiểm"
+     ],
+     [
+      "jumper",
+      "áo len"
+     ]
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "What ___ is Linh's shirt?",
+    "answer": "colour",
+    "options": [
+     "colour",
+     "time",
+     "job"
+    ]
+   },
+   {
+    "type": "spell",
+    "prompt": "👒",
+    "say": "hat",
+    "answer": "hat",
+    "hint": "mũ"
+   },
+   {
+    "type": "spell",
+    "prompt": "🟤",
+    "say": "brown",
+    "answer": "brown",
+    "hint": "màu nâu"
+   },
+   {
+    "type": "order",
+    "sentence": "What colour is Linh's shirt?",
+    "vi": "Áo của Linh màu gì?"
+   }
+  ],
+  "order": 3,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U2-01",
+  "title": "Jobs",
+  "title_vi": "Nghề nghiệp",
+  "topic": "Unit 2 · Good neighbours",
+  "cover": "👩‍🚒",
+  "goals": [
+   "Gọi tên 10 nghề",
+   "Hỏi – đáp: What is your job? – I am a ..."
+  ],
+  "vocab": [
+   {
+    "word": "window cleaner",
+    "vi": "thợ lau kính",
+    "emoji": "🪟",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "police officer",
+    "vi": "cảnh sát",
+    "emoji": "👮",
+    "example": "The police officer helps people.",
+    "example_vi": ""
+   },
+   {
+    "word": "reporter",
+    "vi": "phóng viên",
+    "emoji": "🎤",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "nurse",
+    "vi": "y tá",
+    "emoji": "👩‍⚕️",
+    "example": "The nurse is kind.",
+    "example_vi": ""
+   },
+   {
+    "word": "bus driver",
+    "vi": "tài xế xe buýt",
+    "emoji": "🚌",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "firefighter",
+    "vi": "lính cứu hoả",
+    "emoji": "🧑‍🚒",
+    "example": "Robo can turn into a fire truck!",
+    "example_vi": ""
+   },
+   {
+    "word": "farmer",
+    "vi": "nông dân",
+    "emoji": "🧑‍🌾",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "painter",
+    "vi": "hoạ sĩ / thợ sơn",
+    "emoji": "🎨",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "photographer",
+    "vi": "thợ chụp ảnh",
+    "emoji": "📷",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "street cleaner",
+    "vi": "người quét đường",
+    "emoji": "🧹",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "doctor",
+    "vi": "bác sĩ",
+    "emoji": "🩺",
+    "example": "I am a doctor.",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "lines": [
+    {
+     "who": "Nam",
+     "en": "Robo, what is your job?",
+     "vi": "Robo ơi, công việc của cậu là gì?"
+    },
+    {
+     "who": "Robo",
+     "en": "I am a police officer. I can turn into a police car!",
+     "vi": "Tớ là cảnh sát. Tớ biến được thành xe cảnh sát!"
+    },
+    {
+     "who": "Nam",
+     "en": "What is your job?",
+     "vi": "Còn cô làm nghề gì?"
+    },
+    {
+     "who": "Ms Lan",
+     "en": "I am a nurse.",
+     "vi": "Cô là y tá."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "What is your job? – I am a ...",
+   "note_vi": "Trước nghề bắt đầu bằng nguyên âm dùng 'an': I am a doctor / a nurse.",
+   "examples": [
+    "What is your job?",
+    "I am a doctor.",
+    "I am a firefighter."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "🧑‍🚒 Who is it?",
+    "options": [
+     "firefighter",
+     "farmer",
+     "painter"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🚌 Who drives it?",
+    "options": [
+     "bus driver",
+     "reporter",
+     "nurse"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "photographer",
+    "options": [
+     "photographer",
+     "painter",
+     "police officer",
+     "reporter"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "farmer",
+    "options": [
+     "farmer",
+     "firefighter",
+     "doctor",
+     "nurse"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "nurse",
+      "y tá"
+     ],
+     [
+      "reporter",
+      "phóng viên"
+     ],
+     [
+      "painter",
+      "hoạ sĩ"
+     ],
+     [
+      "street cleaner",
+      "người quét đường"
+     ]
+    ]
+   },
+   {
+    "type": "mcq",
+    "q": "What is your job? 🩺",
+    "options": [
+     "I am a doctor.",
+     "I am a farmer.",
+     "I am a reporter."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "fill",
+    "sentence": "What is your ___?",
+    "answer": "job",
+    "options": [
+     "job",
+     "name",
+     "colour"
+    ]
+   },
+   {
+    "type": "spell",
+    "prompt": "👮",
+    "say": "police officer",
+    "answer": "police officer",
+    "hint": "cảnh sát"
+   },
+   {
+    "type": "spell",
+    "prompt": "👩‍⚕️",
+    "say": "nurse",
+    "answer": "nurse",
+    "hint": "y tá"
+   },
+   {
+    "type": "order",
+    "sentence": "I am a window cleaner.",
+    "vi": "Tôi là thợ lau kính."
+   }
+  ],
+  "order": 4,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U2-02",
+  "title": "My family and home",
+  "title_vi": "Gia đình và nơi em sống",
+  "topic": "Unit 2 · Good neighbours",
+  "cover": "👨‍👩‍👧",
+  "goals": [
+   "Gọi tên thành viên gia đình",
+   "Who do you play with? · Where do you live?"
+  ],
+  "vocab": [
+   {
+    "word": "dad",
+    "vi": "bố",
+    "emoji": "👨",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "mum",
+    "vi": "mẹ",
+    "emoji": "👩",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "uncle",
+    "vi": "chú / bác / cậu",
+    "emoji": "🧔",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "aunt",
+    "vi": "cô / dì / bác gái",
+    "emoji": "👱‍♀️",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "sister",
+    "vi": "chị / em gái",
+    "emoji": "👧",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "brother",
+    "vi": "anh / em trai",
+    "emoji": "👦",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "cousin",
+    "vi": "anh chị em họ",
+    "emoji": "🧒",
+    "example": "I play with my cousin.",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "lines": [
+    {
+     "who": "Robo",
+     "en": "Who do you play with?",
+     "vi": "Cậu chơi với ai?"
+    },
+    {
+     "who": "Nam",
+     "en": "I play with my friend and my robot.",
+     "vi": "Tớ chơi với bạn và con robot của tớ."
+    },
+    {
+     "who": "Robo",
+     "en": "Where do you live?",
+     "vi": "Cậu sống ở đâu?"
+    },
+    {
+     "who": "Nam",
+     "en": "I live in Hanoi.",
+     "vi": "Tớ sống ở Hà Nội."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "Who do you play with? / Where do you live?",
+   "note_vi": "Trả lời: I play with my ... · I live in + tên nơi.",
+   "examples": [
+    "I play with my brother.",
+    "I live in Hanoi."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "listen",
+    "say": "cousin",
+    "options": [
+     "cousin",
+     "uncle",
+     "sister",
+     "aunt"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "brother",
+    "options": [
+     "brother",
+     "mother",
+     "sister",
+     "cousin"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "dad",
+      "bố"
+     ],
+     [
+      "mum",
+      "mẹ"
+     ],
+     [
+      "aunt",
+      "cô / dì"
+     ],
+     [
+      "uncle",
+      "chú / bác"
+     ]
+    ]
+   },
+   {
+    "type": "mcq",
+    "q": "Who do you play with?",
+    "options": [
+     "I play with my friend.",
+     "I live in Hanoi.",
+     "I am a nurse."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "Where do you live?",
+    "options": [
+     "I live in Hanoi.",
+     "I play with my sister.",
+     "It's Monday."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "fill",
+    "sentence": "I ___ in Hanoi.",
+    "answer": "live",
+    "options": [
+     "live",
+     "play",
+     "am"
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "I play ___ my brother.",
+    "answer": "with",
+    "options": [
+     "with",
+     "in",
+     "on"
+    ]
+   },
+   {
+    "type": "spell",
+    "prompt": "👧",
+    "say": "sister",
+    "answer": "sister",
+    "hint": "chị / em gái"
+   },
+   {
+    "type": "order",
+    "sentence": "Where do you live?",
+    "vi": "Bạn sống ở đâu?"
+   },
+   {
+    "type": "order",
+    "sentence": "I play with my cousin.",
+    "vi": "Mình chơi với anh/chị/em họ."
+   }
+  ],
+  "order": 5,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U2-03",
+  "title": "Where is it?",
+  "title_vi": "Giới từ chỉ vị trí",
+  "topic": "Unit 2 · Good neighbours",
+  "cover": "📦",
+  "goals": [
+   "Dùng in, on, under, next to",
+   "Trả lời: Where are the toys?"
+  ],
+  "vocab": [
+   {
+    "word": "in",
+    "vi": "ở trong",
+    "emoji": "📦",
+    "example": "The ball is in the box.",
+    "example_vi": ""
+   },
+   {
+    "word": "on",
+    "vi": "ở trên",
+    "emoji": "🔝",
+    "example": "The book is on the table.",
+    "example_vi": ""
+   },
+   {
+    "word": "under",
+    "vi": "ở dưới",
+    "emoji": "⬇️",
+    "example": "The cat is under the chair.",
+    "example_vi": ""
+   },
+   {
+    "word": "next to",
+    "vi": "bên cạnh",
+    "emoji": "↔️",
+    "example": "The bag is next to the door.",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "lines": [
+    {
+     "who": "Mum",
+     "en": "Where are the toys?",
+     "vi": "Đồ chơi ở đâu?"
+    },
+    {
+     "who": "Nam",
+     "en": "They are in the box.",
+     "vi": "Chúng ở trong hộp."
+    },
+    {
+     "who": "Mum",
+     "en": "Where is Robo?",
+     "vi": "Robo ở đâu?"
+    },
+    {
+     "who": "Nam",
+     "en": "It's under the bed, next to my ball.",
+     "vi": "Nó ở dưới gầm giường, cạnh quả bóng."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "Where is / are ...?",
+   "note_vi": "Một vật: Where is ...? – It's ... · Nhiều vật: Where are ...? – They're ...",
+   "examples": [
+    "Where are the toys?",
+    "They are under the bed.",
+    "The cat is next to the box."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "🐱⬇️🪑 Where is the cat?",
+    "options": [
+     "It's under the chair.",
+     "It's on the chair.",
+     "It's in the chair."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "📕 on 🪑 Where is the book?",
+    "options": [
+     "It's on the table.",
+     "It's under the table.",
+     "It's next to the table."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "next to",
+    "options": [
+     "next to",
+     "under",
+     "in",
+     "on"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "fill",
+    "sentence": "The ball is ___ the box. (ở trong)",
+    "answer": "in",
+    "options": [
+     "in",
+     "on",
+     "under"
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "The bag is ___ the door. (bên cạnh)",
+    "answer": "next to",
+    "options": [
+     "next to",
+     "under",
+     "in"
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "The cat is ___ the chair. (ở dưới)",
+    "answer": "under",
+    "options": [
+     "under",
+     "on",
+     "next to"
+    ]
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "in",
+      "ở trong"
+     ],
+     [
+      "on",
+      "ở trên"
+     ],
+     [
+      "under",
+      "ở dưới"
+     ],
+     [
+      "next to",
+      "bên cạnh"
+     ]
+    ]
+   },
+   {
+    "type": "order",
+    "sentence": "Where are the toys?",
+    "vi": "Đồ chơi ở đâu?"
+   },
+   {
+    "type": "order",
+    "sentence": "They are in the box.",
+    "vi": "Chúng ở trong hộp."
+   }
+  ],
+  "order": 6,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U3-01",
+  "title": "Actions and my body",
+  "title_vi": "Hành động và cơ thể",
+  "topic": "Unit 3 · Ready, steady, go!",
+  "cover": "🤸",
+  "goals": [
+   "Gọi tên bộ phận cơ thể",
+   "Động từ hành động và đuôi -ing"
+  ],
+  "vocab": [
+   {
+    "word": "wave",
+    "vi": "vẫy tay",
+    "emoji": "👋",
+    "example": "Wave your hand.",
+    "example_vi": ""
+   },
+   {
+    "word": "stand",
+    "vi": "đứng",
+    "emoji": "🧍",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "hop",
+    "vi": "nhảy lò cò",
+    "emoji": "🦘",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "fall",
+    "vi": "ngã",
+    "emoji": "🍂",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "flap",
+    "vi": "vỗ cánh",
+    "emoji": "🐦",
+    "example": "Flap your arms like a bird.",
+    "example_vi": ""
+   },
+   {
+    "word": "wiggle",
+    "vi": "ngọ nguậy",
+    "emoji": "🐛",
+    "example": "Wiggle your toes.",
+    "example_vi": ""
+   },
+   {
+    "word": "nod",
+    "vi": "gật đầu",
+    "emoji": "🙂‍↕️",
+    "example": "Nod your head.",
+    "example_vi": ""
+   },
+   {
+    "word": "head",
+    "vi": "đầu",
+    "emoji": "🙂",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "nose",
+    "vi": "mũi",
+    "emoji": "👃",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "tummy",
+    "vi": "bụng",
+    "emoji": "🫃",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "arm",
+    "vi": "cánh tay",
+    "emoji": "💪",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "hand",
+    "vi": "bàn tay",
+    "emoji": "✋",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "fingers",
+    "vi": "ngón tay",
+    "emoji": "🖐️",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "leg",
+    "vi": "chân",
+    "emoji": "🦵",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "foot",
+    "vi": "bàn chân",
+    "emoji": "🦶",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "toes",
+    "vi": "ngón chân",
+    "emoji": "👣",
+    "example": "",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "story",
+   "title": "Robo says",
+   "lines": [
+    {
+     "en": "Robo says: nod your head.",
+     "vi": "Robo bảo: gật đầu."
+    },
+    {
+     "en": "Robo says: wave your hand.",
+     "vi": "Robo bảo: vẫy tay."
+    },
+    {
+     "en": "Wiggle your fingers.",
+     "vi": "Ngọ nguậy các ngón tay."
+    },
+    {
+     "en": "Hop on one foot.",
+     "vi": "Nhảy lò cò một chân."
+    },
+    {
+     "en": "I am waving. I am walking.",
+     "vi": "Mình đang vẫy tay. Mình đang đi bộ."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "V-ing: walk → walking",
+   "note_vi": "Thường thêm -ing; tận cùng -e thì bỏ e (wave → waving); nguyên âm + phụ âm thì gấp đôi phụ âm (cut → cutting, hop → hopping).",
+   "examples": [
+    "walk → walking",
+    "wave → waving",
+    "cut → cutting"
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "👃 What is it?",
+    "options": [
+     "nose",
+     "toes",
+     "arm"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🦶 What is it?",
+    "options": [
+     "foot",
+     "hand",
+     "leg"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "wiggle",
+    "options": [
+     "wiggle",
+     "wave",
+     "nod",
+     "fall"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "tummy",
+    "options": [
+     "tummy",
+     "fingers",
+     "head",
+     "toes"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "wave",
+      "vẫy tay"
+     ],
+     [
+      "hop",
+      "nhảy lò cò"
+     ],
+     [
+      "nod",
+      "gật đầu"
+     ],
+     [
+      "stand",
+      "đứng"
+     ]
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "walk → ___",
+    "answer": "walking",
+    "key": "walking"
+   },
+   {
+    "type": "fill",
+    "sentence": "wave → ___",
+    "answer": "waving",
+    "options": [
+     "waving",
+     "waveing",
+     "wavving"
+    ],
+    "key": "waving"
+   },
+   {
+    "type": "fill",
+    "sentence": "cut → ___",
+    "answer": "cutting",
+    "options": [
+     "cutting",
+     "cuting",
+     "cutteing"
+    ],
+    "key": "cutting"
+   },
+   {
+    "type": "fill",
+    "sentence": "hop → ___",
+    "answer": "hopping",
+    "options": [
+     "hopping",
+     "hoping",
+     "hopeing"
+    ],
+    "key": "hopping"
+   },
+   {
+    "type": "spell",
+    "prompt": "✋",
+    "say": "hand",
+    "answer": "hand",
+    "hint": "bàn tay"
+   },
+   {
+    "type": "order",
+    "sentence": "Wiggle your toes.",
+    "vi": "Ngọ nguậy các ngón chân."
+   }
+  ],
+  "order": 7,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U3-02",
+  "title": "Food and feelings",
+  "title_vi": "Đồ ăn và cảm xúc",
+  "topic": "Unit 3 · Ready, steady, go!",
+  "cover": "🥕",
+  "goals": [
+   "Gọi tên đồ ăn",
+   "Nói về cảm xúc: I'm happy / I'm tired…"
+  ],
+  "vocab": [
+   {
+    "word": "apples",
+    "vi": "quả táo",
+    "emoji": "🍎",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "oranges",
+    "vi": "quả cam",
+    "emoji": "🍊",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "carrots",
+    "vi": "cà rốt",
+    "emoji": "🥕",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "soup",
+    "vi": "súp",
+    "emoji": "🍲",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "yogurt",
+    "vi": "sữa chua",
+    "emoji": "🥣",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "milk",
+    "vi": "sữa",
+    "emoji": "🥛",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "scared",
+    "vi": "sợ hãi",
+    "emoji": "😨",
+    "example": "I'm scared of the dark.",
+    "example_vi": ""
+   },
+   {
+    "word": "tired",
+    "vi": "mệt",
+    "emoji": "😫",
+    "example": "I'm tired.",
+    "example_vi": ""
+   },
+   {
+    "word": "unhappy",
+    "vi": "không vui",
+    "emoji": "☹️",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "angry",
+    "vi": "tức giận",
+    "emoji": "😠",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "confused",
+    "vi": "bối rối",
+    "emoji": "😕",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "excited",
+    "vi": "háo hức",
+    "emoji": "🤩",
+    "example": "I'm excited! It's challenge day!",
+    "example_vi": ""
+   },
+   {
+    "word": "upset",
+    "vi": "buồn bực",
+    "emoji": "😢",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "happy",
+    "vi": "vui",
+    "emoji": "😊",
+    "example": "I'm happy.",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "lines": [
+    {
+     "who": "Teacher",
+     "en": "How are you today?",
+     "vi": "Hôm nay con thấy thế nào?"
+    },
+    {
+     "who": "Nam",
+     "en": "I'm happy. I'm not angry.",
+     "vi": "Con vui ạ. Con không giận."
+    },
+    {
+     "who": "Teacher",
+     "en": "Do you like carrots?",
+     "vi": "Con có thích cà rốt không?"
+    },
+    {
+     "who": "Nam",
+     "en": "Yes, I do. I like carrots and milk.",
+     "vi": "Có ạ. Con thích cà rốt và sữa."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "Are you angry? – No, I'm happy.",
+   "note_vi": "Câu hỏi Phần Nói 1: Are you angry/happy? Trả lời: Yes, I am. / No, I'm not. I'm ...",
+   "examples": [
+    "Are you happy?",
+    "Yes, I am.",
+    "No, I'm not. I'm tired."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "😨 How does he feel?",
+    "options": [
+     "scared",
+     "excited",
+     "happy"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🤩 How does she feel?",
+    "options": [
+     "excited",
+     "tired",
+     "angry"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🥣 What is it?",
+    "options": [
+     "yogurt",
+     "soup",
+     "milk"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "confused",
+    "options": [
+     "confused",
+     "upset",
+     "excited",
+     "scared"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "carrots",
+    "options": [
+     "carrots",
+     "oranges",
+     "apples",
+     "yogurt"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "tired",
+      "mệt"
+     ],
+     [
+      "angry",
+      "tức giận"
+     ],
+     [
+      "upset",
+      "buồn bực"
+     ],
+     [
+      "soup",
+      "súp"
+     ]
+    ]
+   },
+   {
+    "type": "mcq",
+    "q": "Are you angry?",
+    "options": [
+     "No, I'm not. I'm happy.",
+     "I'm seven years old.",
+     "I live in Hanoi."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "spell",
+    "prompt": "🍎",
+    "say": "apples",
+    "answer": "apples",
+    "hint": "quả táo"
+   },
+   {
+    "type": "spell",
+    "prompt": "🥛",
+    "say": "milk",
+    "answer": "milk",
+    "hint": "sữa"
+   },
+   {
+    "type": "order",
+    "sentence": "I like carrots and milk.",
+    "vi": "Con thích cà rốt và sữa."
+   }
+  ],
+  "order": 8,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U3-03",
+  "title": "Amazing birds",
+  "title_vi": "Những chú chim kỳ diệu",
+  "topic": "Unit 3 · Ready, steady, go!",
+  "cover": "🐧",
+  "goals": [
+   "Đọc hiểu bài Amazing birds",
+   "Dùng can/can't với and, but, or",
+   "Hiểu some, all, most"
+  ],
+  "vocab": [
+   {
+    "word": "bird",
+    "vi": "con chim",
+    "emoji": "🐦",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "feathers",
+    "vi": "lông vũ",
+    "emoji": "🪶",
+    "example": "All birds have feathers.",
+    "example_vi": ""
+   },
+   {
+    "word": "egg",
+    "vi": "quả trứng",
+    "emoji": "🥚",
+    "example": "All birds lay eggs.",
+    "example_vi": ""
+   },
+   {
+    "word": "hummingbird",
+    "vi": "chim ruồi",
+    "emoji": "🐦",
+    "example": "A hummingbird has the smallest egg.",
+    "example_vi": ""
+   },
+   {
+    "word": "ostrich",
+    "vi": "đà điểu",
+    "emoji": "🦤",
+    "example": "An ostrich can run very fast.",
+    "example_vi": ""
+   },
+   {
+    "word": "penguin",
+    "vi": "chim cánh cụt",
+    "emoji": "🐧",
+    "example": "A penguin can swim.",
+    "example_vi": ""
+   },
+   {
+    "word": "fly",
+    "vi": "bay",
+    "emoji": "🕊️",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "swim",
+    "vi": "bơi",
+    "emoji": "🏊",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "run",
+    "vi": "chạy",
+    "emoji": "🏃",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "all",
+    "vi": "tất cả",
+    "emoji": "💯",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "most",
+    "vi": "hầu hết",
+    "emoji": "🔢",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "some",
+    "vi": "một vài",
+    "emoji": "🤏",
+    "example": "",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "story",
+   "title": "Amazing birds",
+   "lines": [
+    {
+     "en": "All birds have feathers and all birds lay eggs.",
+     "vi": "Tất cả các loài chim đều có lông vũ và đều đẻ trứng."
+    },
+    {
+     "en": "A hummingbird has the smallest egg. It is as small as your fingernail.",
+     "vi": "Chim ruồi có quả trứng nhỏ nhất, nhỏ bằng móng tay em."
+    },
+    {
+     "en": "An ostrich has the biggest egg. It is as big as 24 hen's eggs.",
+     "vi": "Đà điểu có quả trứng to nhất, to bằng 24 quả trứng gà."
+    },
+    {
+     "en": "Most birds can fly, but some birds can't.",
+     "vi": "Hầu hết các loài chim biết bay, nhưng một vài loài thì không."
+    },
+    {
+     "en": "An ostrich can't fly, but it can run very fast.",
+     "vi": "Đà điểu không bay được nhưng chạy rất nhanh."
+    },
+    {
+     "en": "A penguin can't fly, but it can swim very fast.",
+     "vi": "Chim cánh cụt không bay được nhưng bơi rất nhanh."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "and · but · or",
+   "note_vi": "and = và (cùng ý), but = nhưng (trái ý), or = hoặc (dùng trong câu phủ định can't ... or ...).",
+   "examples": [
+    "I can run and jump.",
+    "I can walk, but I can't fly.",
+    "A bird can't read or ride a bike."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Which bird has the smallest egg?",
+    "options": [
+     "a hummingbird",
+     "an ostrich",
+     "a penguin"
+    ],
+    "answer": 0,
+    "q_vi": "Loài chim nào có trứng nhỏ nhất?"
+   },
+   {
+    "type": "mcq",
+    "q": "Which bird has the biggest egg?",
+    "options": [
+     "an ostrich",
+     "a hummingbird",
+     "a penguin"
+    ],
+    "answer": 0,
+    "q_vi": "Loài chim nào có trứng to nhất?"
+   },
+   {
+    "type": "mcq",
+    "q": "Can a penguin fly?",
+    "options": [
+     "No, it can't. It can swim.",
+     "Yes, it can.",
+     "It can read."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "___ birds have feathers.",
+    "options": [
+     "All",
+     "Some",
+     "No"
+    ],
+    "answer": 0,
+    "q_vi": "Chọn từ đúng theo bài đọc.",
+    "key": "All birds have feathers"
+   },
+   {
+    "type": "fill",
+    "sentence": "Most birds can fly, ___ some birds can't.",
+    "answer": "but",
+    "options": [
+     "but",
+     "and",
+     "or"
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "I can run ___ jump.",
+    "answer": "and",
+    "options": [
+     "and",
+     "but",
+     "or"
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "A bird can't read ___ ride a bike.",
+    "answer": "or",
+    "options": [
+     "or",
+     "and",
+     "but"
+    ]
+   },
+   {
+    "type": "listen",
+    "say": "ostrich",
+    "options": [
+     "ostrich",
+     "penguin",
+     "hummingbird",
+     "feathers"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "spell",
+    "prompt": "🐧",
+    "say": "penguin",
+    "answer": "penguin",
+    "hint": "chim cánh cụt"
+   },
+   {
+    "type": "order",
+    "sentence": "An ostrich can run very fast.",
+    "vi": "Đà điểu có thể chạy rất nhanh."
+   }
+  ],
+  "order": 9,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U4-01",
+  "title": "The big sky",
+  "title_vi": "Bầu trời và vũ trụ",
+  "topic": "Unit 4 · The big sky",
+  "cover": "🚀",
+  "goals": [
+   "Từ vựng bầu trời và vũ trụ",
+   "Từ ghép: sun + rise = sunrise"
+  ],
+  "vocab": [
+   {
+    "word": "sky",
+    "vi": "bầu trời",
+    "emoji": "🌌",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "high",
+    "vi": "cao",
+    "emoji": "⬆️",
+    "example": "The sun is high.",
+    "example_vi": ""
+   },
+   {
+    "word": "low",
+    "vi": "thấp",
+    "emoji": "⬇️",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "shadow",
+    "vi": "cái bóng",
+    "emoji": "👤",
+    "example": "My shadow is long.",
+    "example_vi": ""
+   },
+   {
+    "word": "long",
+    "vi": "dài",
+    "emoji": "📏",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "short",
+    "vi": "ngắn",
+    "emoji": "🤏",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "sundial",
+    "vi": "đồng hồ mặt trời",
+    "emoji": "🕛",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "Sun",
+    "vi": "Mặt Trời",
+    "emoji": "☀️",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "Earth",
+    "vi": "Trái Đất",
+    "emoji": "🌍",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "stars",
+    "vi": "các vì sao",
+    "emoji": "⭐",
+    "example": "I can see the stars at night.",
+    "example_vi": ""
+   },
+   {
+    "word": "Moon",
+    "vi": "Mặt Trăng",
+    "emoji": "🌙",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "crater",
+    "vi": "miệng hố (trên Mặt Trăng)",
+    "emoji": "🕳️",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "spacesuit",
+    "vi": "bộ đồ du hành",
+    "emoji": "👩‍🚀",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "spaceship",
+    "vi": "tàu vũ trụ",
+    "emoji": "🚀",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "sleeping bag",
+    "vi": "túi ngủ",
+    "emoji": "🛌",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "sunrise",
+    "vi": "bình minh",
+    "emoji": "🌅",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "raincoat",
+    "vi": "áo mưa",
+    "emoji": "🧥",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "sailboat",
+    "vi": "thuyền buồm",
+    "emoji": "⛵",
+    "example": "",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "lines": [
+    {
+     "who": "Robo",
+     "en": "I can turn into a spaceship! What can you see in the sky at night?",
+     "vi": "Tớ biến được thành tàu vũ trụ! Buổi tối cậu thấy gì trên bầu trời?"
+    },
+    {
+     "who": "Nam",
+     "en": "I can see the Moon and the stars.",
+     "vi": "Tớ thấy Mặt Trăng và các vì sao."
+    },
+    {
+     "who": "Robo",
+     "en": "Is your shadow long or short at noon?",
+     "vi": "Buổi trưa bóng của cậu dài hay ngắn?"
+    },
+    {
+     "who": "Nam",
+     "en": "It's short. The Sun is high.",
+     "vi": "Ngắn. Mặt Trời ở trên cao."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "Compound words",
+   "note_vi": "Ghép hai từ thành từ mới: sun + rise = sunrise, sun + glasses = sunglasses, rain + coat = raincoat, sail + boat = sailboat.",
+   "examples": [
+    "sunrise",
+    "sunglasses",
+    "raincoat",
+    "sailboat"
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "What can you see in the sky at night?",
+    "options": [
+     "I can see the stars.",
+     "I can see a sundial.",
+     "I'm wearing a hat."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "🌙 What is it?",
+    "options": [
+     "the Moon",
+     "the Sun",
+     "the Earth"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "spaceship",
+    "options": [
+     "spaceship",
+     "spacesuit",
+     "sleeping bag",
+     "sailboat"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "listen",
+    "say": "crater",
+    "options": [
+     "crater",
+     "shadow",
+     "sundial",
+     "Earth"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "fill",
+    "sentence": "sun + rise = ___",
+    "answer": "sunrise",
+    "options": [
+     "sunrise",
+     "sunset",
+     "sunglasses"
+    ],
+    "key": "sunrise"
+   },
+   {
+    "type": "fill",
+    "sentence": "rain + coat = ___",
+    "answer": "raincoat",
+    "options": [
+     "raincoat",
+     "rainbow",
+     "sailboat"
+    ],
+    "key": "raincoat"
+   },
+   {
+    "type": "fill",
+    "sentence": "sail + ___ = sailboat",
+    "answer": "boat",
+    "options": [
+     "boat",
+     "coat",
+     "rise"
+    ],
+    "key": "sailboat"
+   },
+   {
+    "type": "match",
+    "pairs": [
+     [
+      "high",
+      "cao"
+     ],
+     [
+      "low",
+      "thấp"
+     ],
+     [
+      "long",
+      "dài"
+     ],
+     [
+      "short",
+      "ngắn"
+     ]
+    ]
+   },
+   {
+    "type": "spell",
+    "prompt": "⭐",
+    "say": "stars",
+    "answer": "stars",
+    "hint": "các vì sao",
+    "accept": [
+     "star"
+    ]
+   },
+   {
+    "type": "order",
+    "sentence": "I can see the Moon and the stars.",
+    "vi": "Con thấy Mặt Trăng và các vì sao."
+   }
+  ],
+  "order": 10,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "U4-02",
+  "title": "Yesterday: -ed words",
+  "title_vi": "Quá khứ: thêm -ed",
+  "topic": "Unit 4 · The big sky",
+  "cover": "📆",
+  "goals": [
+   "Quy tắc thêm -ed",
+   "Đọc và viết: watched, travelled, dried, played, cooked"
+  ],
+  "vocab": [
+   {
+    "word": "watched",
+    "vi": "đã xem (watch → watched)",
+    "emoji": "📺",
+    "example": "I watched the stars.",
+    "example_vi": ""
+   },
+   {
+    "word": "travelled",
+    "vi": "đã đi xa (travel → travelled)",
+    "emoji": "✈️",
+    "example": "We travelled to the Moon.",
+    "example_vi": ""
+   },
+   {
+    "word": "dried",
+    "vi": "đã làm khô (dry → dried)",
+    "emoji": "☀️",
+    "example": "Mum dried the clothes.",
+    "example_vi": ""
+   },
+   {
+    "word": "played",
+    "vi": "đã chơi (play → played)",
+    "emoji": "⚽",
+    "example": "I played football.",
+    "example_vi": ""
+   },
+   {
+    "word": "cooked",
+    "vi": "đã nấu (cook → cooked)",
+    "emoji": "🍳",
+    "example": "Dad cooked soup.",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "story",
+   "title": "My Sunday",
+   "lines": [
+    {
+     "en": "On Sunday, I played with Robo in the park.",
+     "vi": "Chủ nhật, em đã chơi với Robo ở công viên."
+    },
+    {
+     "en": "Dad cooked soup for lunch.",
+     "vi": "Bố đã nấu súp cho bữa trưa."
+    },
+    {
+     "en": "In the evening, we watched the stars.",
+     "vi": "Buổi tối, cả nhà đã ngắm sao."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "Past simple: verb + ed",
+   "note_vi": "Thường thêm -ed (play → played, cook → cooked, watch → watched). Phụ âm + y → bỏ y thêm -ied (dry → dried). travel → travelled (gấp đôi l).",
+   "examples": [
+    "play → played",
+    "dry → dried",
+    "travel → travelled"
+   ]
+  },
+  "exercises": [
+   {
+    "type": "fill",
+    "sentence": "watch → ___",
+    "answer": "watched",
+    "options": [
+     "watched",
+     "watchd",
+     "watcheed"
+    ],
+    "key": "watched"
+   },
+   {
+    "type": "fill",
+    "sentence": "dry → ___",
+    "answer": "dried",
+    "options": [
+     "dried",
+     "dryed",
+     "dryied"
+    ],
+    "key": "dried"
+   },
+   {
+    "type": "fill",
+    "sentence": "play → ___",
+    "answer": "played",
+    "options": [
+     "played",
+     "plaied",
+     "playd"
+    ],
+    "key": "played"
+   },
+   {
+    "type": "fill",
+    "sentence": "travel → ___",
+    "answer": "travelled",
+    "options": [
+     "travelled",
+     "traveld",
+     "travelied"
+    ],
+    "key": "travelled"
+   },
+   {
+    "type": "fill",
+    "sentence": "cook → ___",
+    "answer": "cooked",
+    "key": "cooked"
+   },
+   {
+    "type": "fill",
+    "sentence": "Yesterday, Dad ___ soup. (cook)",
+    "answer": "cooked",
+    "options": [
+     "cooked",
+     "cook",
+     "cooking"
+    ]
+   },
+   {
+    "type": "fill",
+    "sentence": "Last night, we ___ the stars. (watch)",
+    "answer": "watched",
+    "options": [
+     "watched",
+     "watch",
+     "watching"
+    ]
+   },
+   {
+    "type": "listen",
+    "say": "travelled",
+    "options": [
+     "travelled",
+     "played",
+     "dried",
+     "cooked"
+    ],
+    "answer": 0
+   },
+   {
+    "type": "order",
+    "sentence": "I played in the park.",
+    "vi": "Em đã chơi ở công viên."
+   }
+  ],
+  "order": 11,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ },
+ {
+  "id": "SP-01",
+  "title": "Speaking test practice",
+  "title_vi": "Luyện thi Nói (Part 1 & 2)",
+  "topic": "Speaking · Thi nói",
+  "cover": "🗣️",
+  "review": false,
+  "goals": [
+   "Trả lời 5 câu Part 1: Talk about you",
+   "Luyện câu hỏi tranh Part 2"
+  ],
+  "vocab": [
+   {
+    "word": "My name is ...",
+    "vi": "Tên con là ...",
+    "emoji": "🙋",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "I'm ... years old.",
+    "vi": "Con ... tuổi.",
+    "emoji": "🎂",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "My favourite sport is ...",
+    "vi": "Môn thể thao con thích nhất là ...",
+    "emoji": "🏸",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "I'm wearing ...",
+    "vi": "Con đang mặc ...",
+    "emoji": "👕",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "I can see ...",
+    "vi": "Con có thể thấy ...",
+    "emoji": "👀",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "standing",
+    "vi": "đang đứng",
+    "emoji": "🧍",
+    "example": "",
+    "example_vi": ""
+   },
+   {
+    "word": "sitting",
+    "vi": "đang ngồi",
+    "emoji": "🪑",
+    "example": "",
+    "example_vi": ""
+   }
+  ],
+  "text": {
+   "type": "dialogue",
+   "title": "Part 1 – Talk about you",
+   "lines": [
+    {
+     "who": "Examiner",
+     "en": "What's your name? How old are you?",
+     "vi": "Con tên gì? Con mấy tuổi?"
+    },
+    {
+     "who": "Child",
+     "en": "My name is An. I'm seven years old.",
+     "vi": "Con tên là An. Con 7 tuổi."
+    },
+    {
+     "who": "Examiner",
+     "en": "What is your favourite sport?",
+     "vi": "Môn thể thao con thích nhất là gì?"
+    },
+    {
+     "who": "Child",
+     "en": "My favourite sport is football.",
+     "vi": "Môn thể thao con thích nhất là bóng đá."
+    },
+    {
+     "who": "Examiner",
+     "en": "What do you usually do with your family in the evening?",
+     "vi": "Buổi tối con thường làm gì cùng gia đình?"
+    },
+    {
+     "who": "Child",
+     "en": "I watch TV with my family in the evening.",
+     "vi": "Buổi tối con xem TV cùng gia đình."
+    },
+    {
+     "who": "Examiner",
+     "en": "What are you wearing today?",
+     "vi": "Hôm nay con mặc gì?"
+    },
+    {
+     "who": "Child",
+     "en": "I'm wearing a white shirt and a jacket.",
+     "vi": "Con mặc áo sơ mi trắng và áo khoác."
+    },
+    {
+     "who": "Examiner",
+     "en": "What can you see in the sky at night?",
+     "vi": "Buổi tối con thấy gì trên bầu trời?"
+    },
+    {
+     "who": "Child",
+     "en": "I can see the Moon and the stars.",
+     "vi": "Con thấy Mặt Trăng và các vì sao."
+    }
+   ]
+  },
+  "grammar": {
+   "pattern": "Part 2 – Picture questions",
+   "note_vi": "Nhìn tranh và trả lời ngắn, đủ câu: How many children are there? – There are four children. · Is the boy standing or sitting? – He is sitting.",
+   "examples": [
+    "There are four children.",
+    "She is playing with a ball.",
+    "The toys are under the table.",
+    "He is sitting."
+   ]
+  },
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "How old are you?",
+    "options": [
+     "I'm seven years old.",
+     "I'm fine, thank you.",
+     "It's seven o'clock."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "What is your favourite sport?",
+    "options": [
+     "My favourite sport is football.",
+     "I'm wearing a jacket.",
+     "I live in Hanoi."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "What are you wearing today?",
+    "options": [
+     "I'm wearing a jumper.",
+     "I can see the stars.",
+     "I play with my sister."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "What can you see in the sky at night?",
+    "options": [
+     "I can see the Moon.",
+     "I can see a carrot.",
+     "I am a nurse."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "Is the boy standing or sitting? 🪑",
+    "options": [
+     "He is sitting.",
+     "He is sitting the chair.",
+     "Yes, he is."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "mcq",
+    "q": "How many children are there? 👧👦👧",
+    "options": [
+     "There are three children.",
+     "There is three children.",
+     "It's three."
+    ],
+    "answer": 0
+   },
+   {
+    "type": "order",
+    "sentence": "My favourite sport is football.",
+    "vi": "Môn thể thao con thích nhất là bóng đá."
+   },
+   {
+    "type": "order",
+    "sentence": "I'm wearing a red jumper.",
+    "vi": "Con đang mặc áo len đỏ."
+   },
+   {
+    "type": "order",
+    "sentence": "I watch TV with my family in the evening.",
+    "vi": "Buổi tối con xem TV cùng gia đình."
+   }
+  ],
+  "order": 12,
+  "level": "Lớp 2",
+  "minutes": 15,
+  "date": "2026-12-03"
+ }
+]</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LEARNER=JSON.parse($('#learner-data').textContent);
+const LESSONS=JSON.parse($('#lessons-data').textContent);
+const app=$('#app');
+if(LEARNER.kid_mode)document.documentElement.classList.add('kid');
+const RATE=LEARNER.kid_mode?0.8:0.95;
+const topics=[...new Set(LESSONS.map(l=>l.topic))];
+const stars=p=>p==null?0:p>=90?3:p>=70?2:p>=40?1:0;
+const LB=Object.assign({lesson:'Bài',power:'Tiến độ',challenge:'Thử thách',start:'Bắt đầu thử thách 🚀',new:'Mới',review:'Ôn tập',results:'Kết quả',lessons:'Bài học'},LEARNER.labels||{});
+const MASCOT=($('#mascot')?.innerHTML||'').trim();
+const mascot=(cls='')=>MASCOT.startsWith('<svg')?`<button class="mascot ${cls}" type="button" aria-label="${esc(LEARNER.mascot_name||'Mascot')}">${MASCOT}</button>`:'';
+document.addEventListener('click',e=>{const m=e.target.closest('.mascot');if(m){m.classList.toggle('alt');if(LEARNER.mascot_say)speak(LEARNER.mascot_say)}});
+const slug=id=>'bai-'+String(id).toLowerCase().replace(/[^a-z0-9-]/g,'-');
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${today()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' -]/g,'').replace(/\s+/g,' ').trim();
+
+/* ---------- speech ---------- */
+let tts=null;
+const ACCENT=LEARNER.accent||'en-US';
+let VOICE=null;
+function pickVoice(){ /* best native voice for the chosen accent, e.g. en-US */
+  try{const vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase()===ACCENT.toLowerCase());
+    const pref=ACCENT==='en-GB'?['Daniel','Google UK English','Libby','Sonia','Serena','Kate']:['Samantha','Google US English','Aria','Jenny','Ava','Allison','Zira'];
+    VOICE=vs.find(v=>pref.some(p=>v.name.includes(p)))||vs.find(v=>v.localService)||vs[0]||null}catch(e){}
+}
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+function speak(text){
+  if(tts){tts.speak(String(text),{language:ACCENT,rate:RATE}).catch(()=>browserSpeak(text));return}
+  browserSpeak(text);
+}
+function browserSpeak(text){
+  try{const u=new SpeechSynthesisUtterance(String(text));u.lang=ACCENT;if(VOICE)u.voice=VOICE;u.rate=RATE;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- results store: localStorage + Claude db + Google Sheet ---------- */
+const KEY='eng-results-'+norm(LEARNER.name||'learner').replace(/ /g,'-');
+let RESULTS=[];
+try{RESULTS=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+let db=null,downloads=null,syncNote='';
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(RESULTS))}catch(e){}};
+function mergeResults(list){
+  const seen=new Set(RESULTS.map(r=>r.id));let added=0;
+  for(const r of list){if(r&&r.id&&!seen.has(r.id)){RESULTS.push(r);seen.add(r.id);added++}}
+  RESULTS.sort((a,b)=>String(a.ts).localeCompare(String(b.ts)));
+  if(added)saveLocal();return added;
+}
+async function pushDb(rec){if(!db)return false;try{await db.collection('results').doc(rec.id).set(rec);return true}catch(e){return false}}
+function pushSheet(rec){
+  const url=LEARNER.sheet_endpoint;if(!url||!/^https:\/\//.test(url))return;
+  try{fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(rec)}).catch(()=>{})}catch(e){}
+}
+async function record(rec){
+  RESULTS.push(rec);saveLocal();pushSheet(rec);
+  rec.synced=await pushDb(rec);
+}
+(async()=>{
+  if(!(window.claude&&claude.use))return;
+  try{tts=await claude.use('tts')}catch(e){}
+  try{downloads=await claude.use('downloads')}catch(e){}
+  try{db=await claude.use('db')}catch(e){}
+  if(!db)return;
+  try{
+    const snap=await db.collection('results').orderBy('ts').limit(1000).get();
+    const remote=snap.docs.map(d=>d.data());const ids=new Set(remote.map(r=>r.id));
+    const added=mergeResults(remote);
+    for(const r of RESULTS.filter(r=>!ids.has(r.id))){await pushDb(r)}
+    syncNote='Kết quả đã đồng bộ, Claude có thể đọc để cập nhật file Excel.';
+    if(added)route();else{const n=$('#sync');if(n)n.textContent=syncNote}
+  }catch(e){}
+})();
+
+/* ---------- stats ---------- */
+const lessonRuns=id=>RESULTS.filter(r=>r.lesson_id===id&&r.mode==='lesson');
+const best=id=>{const r=lessonRuns(id);return r.length?Math.max(...r.map(x=>x.percent)):null};
+function overall(){
+  const runs=RESULTS.filter(r=>r.mode==='lesson');
+  const done=LESSONS.filter(l=>best(l.id)!=null).length;
+  const avg=RESULTS.length?Math.round(RESULTS.reduce((s,r)=>s+r.percent,0)/RESULTS.length):0;
+  const days=[...new Set(RESULTS.map(r=>r.date))].sort();
+  let streak=0;{let d=new Date();const p=n=>String(n).padStart(2,'0');const f=x=>`${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`;
+    if(!days.includes(f(d)))d.setDate(d.getDate()-1);while(days.includes(f(d))){streak++;d.setDate(d.getDate()-1)}}
+  const mins=Math.round(RESULTS.reduce((s,r)=>s+(r.seconds||0),0)/60);
+  return{runs:runs.length,done,avg,streak,mins};
+}
+function weakWords(){
+  const c={};for(const r of RESULTS)for(const w of (r.wrong||[]))c[w]=(c[w]||0)+1;
+  for(const r of RESULTS.filter(r=>r.mode==='review'))for(const w of (r.right||[]))if(c[w])c[w]=Math.max(0,c[w]-1);
+  return Object.entries(c).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+}
+
+/* ---------- router ---------- */
+function route(){
+  const h=location.hash.slice(1);
+  window.scrollTo(0,0);
+  if(h==='on-tap')return review();
+  if(h==='ket-qua')return results();
+  const l=LESSONS.find(x=>slug(x.id)===h);
+  if(l)return lesson(l);
+  home();
+}
+addEventListener('hashchange',route);
+
+function header(){
+  return `<div class="top"><div class="brand">${mascot()}<div><span class="arena-label">⚡ ROBO CHALLENGE ARENA</span><h1>${esc(LEARNER.site_title||'English with '+(LEARNER.name||'me'))}</h1>
+  <p class="muted" style="margin:0">Chào ${esc(LEARNER.name||'bạn')}! ${LEARNER.goal?'<b class="goal">'+esc(LEARNER.goal)+'</b>':''}</p></div></div>
+  <nav class="nav"><a href="#" ${!location.hash||location.hash.startsWith("#bai-")?'aria-current="page"':''}>🚀 ${esc(LB.lessons)}</a><a href="#on-tap" ${location.hash==="#on-tap"?'aria-current="page"':''}>⚡ ${esc(LB.review)}</a><a href="#ket-qua" ${location.hash==="#ket-qua"?'aria-current="page"':''}>🏆 ${esc(LB.results)}</a></nav></div>`;
+}
+
+/* home: one compact row per lesson, grouped by topic; stars = best score */
+function home(){
+  const s=overall(),got=LESSONS.reduce((a,l)=>a+stars(best(l.id)),0);
+  app.innerHTML=header()+`<div class="strip"><b>⚡ ${esc(LB.power)}</b><span class="power" role="img" aria-label="${got}/${LESSONS.length*3} sao"><i style="width:${LESSONS.length?got/(LESSONS.length*3)*100:0}%"></i></span><span>${s.done}/${LESSONS.length} ${esc(LB.lesson.toLowerCase())}</span><span>⭐ ${got}/${LESSONS.length*3}</span><span>${s.streak} ngày liên tiếp</span></div>`+
+  (topics.map((t,ti)=>`<section class="grp g${ti%6}"><h2 class="unit">${esc(t)}</h2><div class="grid">${LESSONS.filter(l=>l.topic===t).map(l=>{const b=best(l.id),n=stars(b);return `
+    <a class="card lesson" href="#${slug(l.id)}"><span class="no">${LESSONS.indexOf(l)+1}</span><span class="pic" aria-hidden="true">${esc(l.cover||l.vocab?.[0]?.emoji||'')}</span>
+    <span class="t"><b>${esc(l.title)}</b><span class="muted small">${esc(l.title_vi||'')}</span></span>
+    ${b==null?`<span class="new">${esc(LB.new)}</span>`:`<span class="stars" aria-label="${n} sao">${'⭐'.repeat(n)}${'☆'.repeat(3-n)}</span>`}</a>`}).join('')}</div></section>`).join('')||'<p class="muted">Chưa có bài học nào.</p>');
+}
+
+/* ---------- exercise engine ---------- */
+function runQuiz(host,items,onDone){
+  let i=0,score=0;const wrong=[],right=[];const t0=Date.now();
+  const next=()=>{if(i>=items.length)return onDone({score,total:items.length,wrong,right,seconds:Math.round((Date.now()-t0)/1000)});show(items[i])};
+  function finish(ok,key,fb){
+    if(ok){score++;right.push(key)}else wrong.push(key);
+    const f=host.querySelector('.fb');f.className='fb '+(ok?'ok':'bad');f.textContent=fb;
+    const b=document.createElement('button');b.className='btn pri';b.style.marginTop='12px';b.textContent=i+1<items.length?'Câu tiếp →':'Xem kết quả';
+    b.onclick=()=>{i++;next()};host.querySelector('.ex').append(b);b.focus();
+  }
+  function show(it){
+    host.innerHTML=`<div class="prog"><span>Câu ${i+1}/${items.length}</span><span>Điểm: ${score}</span></div><div class="bar"><i style="width:${i/items.length*100}%"></i></div><div class="ex card"></div>`;
+    const ex=host.querySelector('.ex');const T=it.type;
+    const say=it.say?`<button class="say" data-say="${esc(it.say)}" aria-label="Nghe">▶ Nghe</button>`:'';
+    if(T==='mcq'||T==='listen'||(T==='fill'&&it.options)){
+      const q=T==='listen'?`Nghe và chọn đáp án đúng ${say}`:T==='fill'?esc(it.sentence).replace('___','<u>&nbsp;?&nbsp;</u>'):`${esc(it.q)} ${say}`;
+      const opts=it.options.map((o,k)=>({o,k}));const order=it.keep_order?opts:shuffle(opts);
+      const ans=T==='fill'?it.options.indexOf(it.answer):it.answer;
+      ex.innerHTML=`<div class="q">${q}</div>${it.q_vi?`<p class="muted">${esc(it.q_vi)}</p>`:''}<div class="opts">${order.map(x=>`<button class="opt" data-k="${x.k}">${esc(x.o)}</button>`).join('')}</div><div class="fb"></div>`;
+      if(T==='listen')setTimeout(()=>speak(it.say),300);
+      ex.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        const k=+b.dataset.k,ok=k===ans;ex.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===ans)x.classList.add('ok')});
+        if(!ok)b.classList.add('bad');const a=it.options[ans];speak(T==='fill'?it.sentence.replace('___',a):a);
+        finish(ok,it.key||a,ok?'Đúng rồi! 🎉':`Chưa đúng. Đáp án: ${a}`);
+      });
+    }else if(T==='fill'||T==='spell'){
+      const q=T==='fill'?esc(it.sentence).replace('___','<u>&nbsp;?&nbsp;</u>'):`${it.prompt?`<span style="font-size:64px">${esc(it.prompt)}</span><br>`:''}Viết từ tiếng Anh ${say}`;
+      ex.innerHTML=`<div class="q">${q}</div>${it.hint?`<p class="muted">Gợi ý: ${esc(it.hint)}</p>`:''}<form class="row"><input class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Câu trả lời"><button class="btn pri">Kiểm tra</button></form><div class="fb"></div>`;
+      const inp=ex.querySelector('input');inp.focus();
+      ex.querySelector('form').onsubmit=e=>{e.preventDefault();if(!inp.value.trim())return;
+        const acc=[it.answer,...(it.accept||[])].map(norm);const ok=acc.includes(norm(inp.value));inp.disabled=true;e.target.querySelector('button').disabled=true;
+        speak(T==='fill'?it.sentence.replace('___',it.answer):it.answer);finish(ok,it.key||it.answer,ok?'Chính xác! 🎉':`Chưa đúng. Đáp án: ${it.answer}`)};
+    }else if(T==='order'){
+      const words=it.sentence.replace(/\s+/g,' ').trim().split(' ');let picked=[];const pool=shuffle(words.map((w,k)=>({w,k})));
+      ex.innerHTML=`<div class="q">Sắp xếp thành câu đúng ${say}</div>${it.vi?`<p class="muted">${esc(it.vi)}</p>`:''}<div class="tray" aria-live="polite"></div><div class="row pool"></div><div class="row" style="margin-top:12px"><button class="btn undo">↺ Làm lại</button><button class="btn pri chk" disabled>Kiểm tra</button></div><div class="fb"></div>`;
+      const tray=ex.querySelector('.tray'),pl=ex.querySelector('.pool'),chk=ex.querySelector('.chk');
+      const draw=()=>{tray.innerHTML=picked.map(x=>`<span class="opt" style="min-height:44px">${esc(x.w)}</span>`).join('');
+        pl.innerHTML=pool.filter(x=>!picked.includes(x)).map(x=>`<button class="opt" data-k="${x.k}">${esc(x.w)}</button>`).join('');
+        pl.querySelectorAll('button').forEach(b=>b.onclick=()=>{picked.push(pool.find(x=>x.k==b.dataset.k));draw()});chk.disabled=picked.length!==words.length};
+      draw();ex.querySelector('.undo').onclick=()=>{picked=[];draw()};
+      chk.onclick=()=>{const ok=norm(picked.map(x=>x.w).join(' '))===norm(it.sentence);ex.querySelectorAll('button:not(.say)').forEach(b=>b.disabled=true);speak(it.sentence);finish(ok,it.key||it.sentence,ok?'Tuyệt vời! 🎉':`Câu đúng: ${it.sentence}`)};
+    }else if(T==='match'){
+      const L=it.pairs.map((p,k)=>({t:p[0],k})),R=shuffle(it.pairs.map((p,k)=>({t:p[1],k})));let sel=null,miss=0,got=0;
+      ex.innerHTML=`<div class="q">Nối từ với nghĩa đúng</div><div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="col" style="display:grid;gap:10px">${L.map(x=>`<button class="opt l" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div><div style="display:grid;gap:10px">${R.map(x=>`<button class="opt r" data-k="${x.k}">${esc(x.t)}</button>`).join('')}</div></div><div class="fb"></div>`;
+      ex.querySelectorAll('.l').forEach(b=>b.onclick=()=>{ex.querySelectorAll('.l').forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel');speak(b.textContent)});
+      ex.querySelectorAll('.r').forEach(b=>b.onclick=()=>{if(!sel)return;
+        if(sel.dataset.k===b.dataset.k){[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.disabled=true});sel=null;got++;
+          if(got===L.length)finish(miss===0,it.key||it.pairs.map(p=>p[0]).join(', '),miss===0?'Hoàn hảo! 🎉':`Xong! Nhầm ${miss} lần — cố gắng lần sau nhé.`)}
+        else{miss++;b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500)}});
+    }else{ex.innerHTML=`<p class="muted">Dạng bài "${esc(T)}" chưa hỗ trợ.</p><div class="fb"></div>`;finish(true,'','')}
+    ex.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  }
+  next();
+}
+
+function resultCard(host,r,again){
+  const n=stars(r.percent),msg=n===3?'Thử thách hoàn thành xuất sắc! 🏆':n===2?'Giỏi lắm! Thêm chút nữa là 3 sao!':n===1?'Khá rồi! Làm lại để thêm sao nhé!':'Ôn lại thẻ từ rồi thử lại nhé! 💪';
+  host.innerHTML=`<div class="card result">${n>=2?mascot('cheer'):''}<div class="big">${n?'⭐'.repeat(n):'💪'}</div><h2>${msg}</h2><p>${r.percent}% · ${r.score}/${r.total} câu đúng · ${Math.max(1,Math.round(r.seconds/60))} phút</p>
+  ${r.wrong.length?`<p class="muted">Cần ôn: ${r.wrong.map(esc).join(' · ')}</p>`:''}<p class="small muted" id="sync">${r.synced?'Đã lưu và đồng bộ kết quả.':'Đã lưu kết quả trên thiết bị này.'}</p>
+  <div class="row" style="justify-content:center"><button class="btn again">Làm lại</button><a class="btn pri" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Về trang bài học</a></div></div>`;
+  host.querySelector('.again').onclick=again;
+}
+
+function lesson(l){
+  const idx=LESSONS.indexOf(l),prev=LESSONS[idx-1],next=LESSONS[idx+1];
+  const V=l.vocab||[];let c=0,flip=false;
+  app.innerHTML=header()+`<p class="tag">${esc(LB.lesson)} ${LESSONS.indexOf(l)+1} · ${esc(l.topic)}</p>
+  <h1 style="margin-top:8px">${esc(l.title)}</h1><p class="muted">${esc(l.title_vi||'')}</p>
+  ${l.goals?.length?`<div class="card"><b>Mục tiêu:</b><ul style="margin:6px 0 0">${l.goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>`:''}
+  ${V.length?`<section class="sec"><h2>1. Từ vựng</h2><p class="muted small">Chạm thẻ để lật · ▶ để nghe</p>
+    <div class="card flash" tabindex="0" role="button" aria-label="Thẻ từ"></div><div class="dots"></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn fprev">← Trước</button><button class="say fsay" aria-label="Nghe từ">▶ Nghe</button><button class="btn fnext">Sau →</button></div></section>`:''}
+  ${l.text?.lines?.length?`<section class="sec"><h2>2. ${l.text.type==='dialogue'?'Hội thoại':'Bài đọc'}${l.text.title?': '+esc(l.text.title):''}</h2>
+    <div class="row" style="margin-bottom:8px"><button class="btn playall">▶ Nghe cả bài</button><button class="btn tgl">Ẩn/hiện tiếng Việt</button></div>
+    <div class="card text">${l.text.lines.map((x,k)=>`<div class="line${x.who?'':' nw'}">${x.who?`<span class="who">${esc(x.who)}</span>`:''}<div><div>${esc(x.en)}</div><div class="tr">${esc(x.vi||'')}</div></div><button class="say" data-k="${k}" aria-label="Nghe câu">▶</button></div>`).join('')}</div></section>`:''}
+  ${l.grammar?`<section class="sec"><h2>3. Mẫu câu</h2><div class="grammar"><h3>${esc(l.grammar.pattern)}</h3><p>${esc(l.grammar.note_vi||'')}</p>${(l.grammar.examples||[]).map(e=>`<p class="exl"><button class="say" data-say="${esc(e)}" aria-label="Nghe">▶</button><span>${esc(e)}</span></p>`).join('')}</div></section>`:''}
+  <section class="sec"><h2>4. ${esc(LB.challenge)}</h2><div id="quiz"><div class="card"><p>${(l.exercises||[]).length} câu. Kết quả được lưu tự động sau khi làm xong.</p><button class="btn pri start">${esc(LB.start)}</button></div></div></section>
+  <div class="row" style="justify-content:space-between">${prev?`<a href="#${slug(prev.id)}">← ${esc(prev.title)}</a>`:'<span></span>'}${next?`<a href="#${slug(next.id)}">${esc(next.title)} →</a>`:''}</div>`;
+  const fl=app.querySelector('.flash');
+  const drawCard=()=>{const v=V[c];fl.innerHTML=flip?`<div><div class="w">${esc(v.word)}</div><div class="vi">${esc(v.vi)}</div>${v.example?`<p>${esc(v.example)}<br><span class="muted small">${esc(v.example_vi||'')}</span></p>`:''}</div>`
+    :`<div><div class="pic" aria-hidden="true">${esc(v.emoji||'')}</div><div class="w">${esc(v.word)}</div>${v.ipa&&!LEARNER.kid_mode?`<div class="muted">${esc(v.ipa)}</div>`:''}</div>`;
+    app.querySelector('.dots').innerHTML=V.map((_,k)=>`<i class="${k===c?'on':''}"></i>`).join('')};
+  if(fl){drawCard();fl.onclick=()=>{flip=!flip;drawCard();if(flip&&V[c].example)speak(V[c].example)};fl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fl.click()}if(e.key==='ArrowRight')app.querySelector('.fnext').click();if(e.key==='ArrowLeft')app.querySelector('.fprev').click()};
+    app.querySelector('.fnext').onclick=()=>{c=(c+1)%V.length;flip=false;drawCard();speak(V[c].word)};
+    app.querySelector('.fprev').onclick=()=>{c=(c-1+V.length)%V.length;flip=false;drawCard();speak(V[c].word)};
+    app.querySelector('.fsay').onclick=()=>speak(V[c].word)}
+  app.querySelectorAll('.text .say').forEach(b=>b.onclick=()=>speak(l.text.lines[+b.dataset.k].en));
+  app.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+  const pa=app.querySelector('.playall');if(pa)pa.onclick=()=>speak(l.text.lines.map(x=>x.en).join(' '));
+  const tg=app.querySelector('.tgl');if(tg)tg.onclick=()=>app.querySelector('.text').classList.toggle('hide-vi');
+  const quiz=$('#quiz');
+  const start=()=>runQuiz(quiz,l.exercises||[],async r=>{
+    const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:stamp(),date:today(),learner:LEARNER.name||'',lesson_id:l.id,lesson_title:l.title,topic:l.topic,level:l.level||'',mode:'lesson',
+      score:r.score,total:r.total,percent:r.total?Math.round(r.score/r.total*100):0,seconds:r.seconds,attempt:lessonRuns(l.id).length+1,wrong:r.wrong,right:r.right};
+    await record(rec);resultCard(quiz,rec,start)});
+  quiz.querySelector('.start').onclick=start;
+}
+
+/* ---------- review: weak words first, then random vocab ---------- */
+function review(){
+  const all=LESSONS.filter(l=>l.review!==false).flatMap(l=>(l.vocab||[]).map(v=>({...v,lesson:l})));
+  const weak=weakWords().map(([w])=>all.find(v=>norm(v.word)===norm(w))).filter(Boolean);
+  const pool=[...new Map([...weak,...shuffle(all)].map(v=>[norm(v.word),v])).values()].slice(0,LEARNER.review_size||10);
+  app.innerHTML=header()+`<h1>Ôn tập</h1><p class="muted">${weak.length?`Ưu tiên ${weak.length} từ bạn hay sai, sau đó trộn ngẫu nhiên.`:'Trộn ngẫu nhiên từ vựng các bài đã có.'}</p><div id="quiz"></div>`;
+  if(pool.length<2){$('#quiz').innerHTML='<p class="muted">Cần ít nhất 2 từ vựng để ôn tập.</p>';return}
+  const items=pool.map((v,k)=>{const others=shuffle(all.filter(o=>norm(o.word)!==norm(v.word))).slice(0,3);
+    const mode=k%3;if(mode===0)return{type:'listen',say:v.word,options:shuffle([v.word,...others.map(o=>o.word)]),answer:0,key:v.word,fix:true};
+    if(mode===1)return{type:'mcq',q:`"${v.vi}" là từ nào?`,options:[v.word,...others.map(o=>o.word)],answer:0,key:v.word};
+    return{type:'spell',prompt:v.emoji||'',say:v.word,answer:v.word,hint:v.vi,key:v.word}});
+  items.forEach(it=>{if(it.fix){it.answer=it.options.indexOf(it.say)}});
+  const start=()=>runQuiz($('#quiz'),items,async r=>{
+    const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:stamp(),date:today(),learner:LEARNER.name||'',lesson_id:'ON-TAP',lesson_title:'Ôn tập tổng hợp',topic:'Ôn tập',level:'',mode:'review',
+      score:r.score,total:r.total,percent:Math.round(r.score/r.total*100),seconds:r.seconds,attempt:RESULTS.filter(x=>x.mode==='review').length+1,wrong:r.wrong,right:r.right};
+    await record(rec);resultCard($('#quiz'),rec,review)});
+  start();
+}
+
+/* ---------- results + Excel ---------- */
+const COLS=[['ts','Thời gian'],['learner','Người học'],['lesson_id','Mã bài'],['lesson_title','Tên bài'],['topic','Chủ đề'],['mode','Loại'],['attempt','Lần'],['score','Đúng'],['total','Tổng câu'],['percent','Điểm %'],['seconds','Thời gian (giây)'],['wrong','Từ/câu sai'],['id','Mã lượt']];
+const rowOf=r=>COLS.map(([k])=>Array.isArray(r[k])?r[k].join('; '):r[k]??'');
+function results(){
+  const s=overall(),w=weakWords();
+  app.innerHTML=header()+`<h1>Kết quả học tập</h1>
+  <div class="stats"><div class="card stat"><b>${RESULTS.length}</b>lượt làm bài</div><div class="card stat"><b>${s.avg}%</b>điểm trung bình</div><div class="card stat"><b>${s.done}/${LESSONS.length}</b>bài đã học</div><div class="card stat"><b>${s.mins}</b>phút</div></div>
+  <div class="row" style="margin-bottom:8px"><button class="btn pri xl">Tải file Excel</button><button class="btn cp">Sao chép bảng (dán vào Excel)</button>
+  ${/^https:\/\//.test(LEARNER.sheet_url||'')?`<a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(LEARNER.sheet_url)}" target="_blank" rel="noopener">Mở bảng Excel online</a>`:''}</div>
+  <p class="small muted" id="sync">${esc(syncNote||'Kết quả lưu trên thiết bị này.')}</p><p class="small fbx" aria-live="polite"></p>
+  ${w.length?`<h2>Từ cần ôn</h2><p>${w.slice(0,20).map(([x,n])=>`<span class="tag" style="margin:0 6px 6px 0">${esc(x)} ×${n}</span>`).join('')}</p>`:''}
+  <h2>Theo bài</h2><div class="scroll"><table><thead><tr><th>Bài</th><th>Chủ đề</th><th class="n">Số lần</th><th class="n">Cao nhất</th><th class="n">Gần nhất</th></tr></thead><tbody>
+  ${LESSONS.map(l=>{const r=lessonRuns(l.id);return `<tr><td>${esc(l.id)} · ${esc(l.title)}</td><td>${esc(l.topic)}</td><td class="n">${r.length}</td><td class="n">${r.length?best(l.id)+'%':'–'}</td><td class="n">${r.length?esc(r[r.length-1].date):'–'}</td></tr>`}).join('')}</tbody></table></div>
+  <h2 style="margin-top:24px">Nhật ký</h2><div class="scroll"><table><thead><tr><th>Thời gian</th><th>Bài</th><th class="n">Điểm</th><th>Sai</th></tr></thead><tbody>
+  ${[...RESULTS].reverse().slice(0,50).map(r=>`<tr><td class="n" style="text-align:left">${esc(r.ts)}</td><td>${esc(r.lesson_title)}</td><td class="n">${r.percent}%</td><td class="small">${esc((r.wrong||[]).join('; '))}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Chưa có lượt làm bài nào.</td></tr>'}</tbody></table></div>`;
+  const fb=t=>app.querySelector('.fbx').textContent=t;
+  app.querySelector('.cp').onclick=async()=>{const tsv=[COLS.map(c=>c[1]),...RESULTS.map(rowOf)].map(r=>r.map(v=>String(v).replace(/\t|\n/g,' ')).join('\t')).join('\n');
+    try{await navigator.clipboard.writeText(tsv);fb('Đã sao chép. Mở Excel và nhấn Ctrl+V.')}catch(e){fb('Trình duyệt chặn sao chép.')}};
+  app.querySelector('.xl').onclick=exportXlsx;
+  async function exportXlsx(){
+    if(!RESULTS.length)return fb('Chưa có dữ liệu để xuất.');
+    fb('Đang tạo file…');
+    try{if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)})}catch(e){return fb('Không tải được thư viện Excel. Hãy dùng nút Sao chép bảng.')}
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([COLS.map(c=>c[1]),...RESULTS.map(rowOf)]),'Nhật ký');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Mã bài','Tên bài','Chủ đề','Số lần','Cao nhất %','TB %','Gần nhất'],...LESSONS.map(l=>{const r=lessonRuns(l.id);return[l.id,l.title,l.topic,r.length,r.length?best(l.id):'',r.length?Math.round(r.reduce((a,x)=>a+x.percent,0)/r.length):'',r.length?r[r.length-1].date:'']})]),'Theo bài');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Từ/câu','Số lần sai'],...w]),'Từ cần ôn');
+    const name=`KetQua_${(LEARNER.name||'hoc-vien').replace(/[^\p{L}\p{N} _-]/gu,'')}_${today()}.xlsx`;
+    const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    if(downloads){try{await downloads.save({filename:name,data:new Blob([buf])});fb('Đã tải file Excel.')}catch(e){fb(e&&e.code==='declined'?'Đã huỷ tải.':'Không tải được ở đây. Hãy dùng nút Sao chép bảng.')}}
+    else{try{XLSX.writeFile(wb,name);fb('Đã tải file Excel.')}catch(e){fb('Không tải được ở đây. Hãy dùng nút Sao chép bảng.')}}
+  }
+}
+
+route();
+}
+</script>
+</body>
+</html>
